@@ -123,6 +123,9 @@ def summary(rows):
                 groups={g: dict(Counter(r["record"]["decision"] for r in group)) for g, group in by_group.items()},
                 abstentions=sum(r["record"]["decision"] == "review" for r in rows),
                 marginal_wicket=len(marginal), errors=error, acoustic=confusion(rows),
+                independent_events=sum(r["independent"]["event_decision"] is not None for r in rows),
+                marginal_outcomes=dict(Counter(r["record"]["decision"] for r in marginal)),
+                impact_line_deferrals=sum(r["record"]["reason"] == "uncertainty at the impact line" for r in rows),
                 timing_only=confusion(rows, True), matched_timing_only=confusion(matched, True),
                 by_sound={s: dict(Counter(r["record"]["sound"]["label"] for r in rows if r["truth"]["sound"] == s))
                           for s in ("bat", "pad", "echo", "quiet", "foot")},

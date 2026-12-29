@@ -16,6 +16,13 @@ independent solver uses inverse lens iteration, DLT, ray alignment and a
 continuous bounce search. Compare the median, 95th percentile and maximum
 for each quantity. These grids and clocks are simulated.
 
+For the four annotated fixture groups, the independent evaluator also
+reconstructs the marks, retimes them from the stream ticks and recomputes
+an outcome. It checks the crease position at the break, the landing point
+of the front foot and the ordering of control and ground contact. The
+generated cases use a common crease, a known valid break and the simple
+catch chronology described in the capture contract.
+
 ## Audio
 
 The fixed split is in [train.py](../umpire/train.py). The acoustic learner

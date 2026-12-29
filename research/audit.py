@@ -114,6 +114,46 @@ def independent_rule(case, flight):
     return wicket, "out"
 
 
+def check_marks(capture, result, lenses, cameras):
+    """Rebuild the operator marks using the independently fitted camera matrices."""
+    times = {}
+    locations = {}
+    for event in capture.case["observations"]:
+        name = event["name"]
+        saved = result["events"][name]
+        marks = event["marks"]
+        seconds = []
+        for stream, mark in zip(capture.cameras, marks, strict=True):
+            tick = dict(stream["stamps"])[mark[0]]
+            seconds.append(time_map(stream)(tick))
+        check(abs(seconds[0]-seconds[1]) <= .004, "annotation synchronization")
+        times[name] = sum(seconds)/2
+        check(abs(times[name]-saved["time"]) < 1e-7, "annotation timestamp")
+        locations[name] = reconstruct([mark[1:] for mark in marks], lenses, cameras)
+        check(math.dist(locations[name], saved["xyz"]) < .012, "annotation position")
+    check(set(times) == set(result["events"]), "missing annotation")
+    if not times:
+        return None
+    kind = capture.case["kind"]
+    if kind in ("runout", "stumping"):
+        gap = locations["ground"][1]-1.2192
+        expected = "review" if abs(gap) <= .015 else "out" if gap > 0 else "not out"
+        if abs(times["ground"]-times["break"]) >= .002:
+            expected = "review"
+    elif kind == "front-foot":
+        gap = locations["front-foot"][1]-1.2192
+        expected = "review" if abs(gap) <= .015 else "no ball" if gap > 0 else "legal"
+    elif kind == "catch":
+        delta = times["ground-touch"] - times["control"]
+        expected = "review" if abs(delta) <= .0022 else "out" if delta > 0 else "not out"
+        if result["sound"]["label"] == "uncertain":
+            expected = "review"
+    else:
+        return None
+    check(result["decision"] == expected, "independent event adjudication")
+    return expected
+
+
 def audit(capture, result):
     views = result["tracking"]["views"]
     flight = result["tracking"]["flight"]
@@ -160,4 +200,5 @@ def audit(capture, result):
         check(offsets[-1] < .0005, "independent acoustic onset")
     check(result["thermal"]["status"] == "unavailable" if capture.thermal is None else
           result["thermal"]["status"] == "measured", "thermal origin")
-    return dict(max_ray_m=largest, crossing_m=crossing, onset_s=offsets)
+    event = check_marks(capture, result, lenses, cameras)
+    return dict(max_ray_m=largest, crossing_m=crossing, onset_s=offsets, event_decision=event)

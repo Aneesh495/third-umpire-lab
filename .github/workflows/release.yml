@@ -1,0 +1,24 @@
+name: Build tagged preview
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.11'
+      - run: make bootstrap test demo
+      - run: .venv/bin/python -m playwright install --with-deps chromium
+      - run: make acceptance verify release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ github.sha }}
+          path: .local/release/*
+          if-no-files-found: error
+          retention-days: 3

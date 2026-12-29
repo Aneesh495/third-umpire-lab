@@ -1,0 +1,20 @@
+name: Workstation checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.11'
+      - run: make bootstrap test demo
+      - run: .venv/bin/python -m playwright install --with-deps chromium
+      - run: .venv/bin/python -m research.browser .local/desk .local/browser
+      - run: .venv/bin/python -m research.controls .local/desk

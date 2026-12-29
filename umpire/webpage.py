@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 
 from .clock import align
+from .points import track
 from .rules import PROFILES
 from .storage import digest, encode, read_json
 
@@ -39,7 +40,9 @@ def payload(name, capture, result):
 def write_page(directory, entries):
     media = ROOT / "media"
     credits = read_json((media / "credits.json").read_bytes())
+    model = read_json((ROOT/"point-model.json").read_bytes())
     for clip in credits["clips"]:
+        clip["points"] = track(clip["name"], model)
         data = (media / (clip["name"] + ".webm")).read_bytes()
         if digest(data) != clip["sha256"]:
             raise ValueError("Media hash mismatch")

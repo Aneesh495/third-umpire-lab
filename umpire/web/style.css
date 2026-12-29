@@ -47,6 +47,9 @@ textarea{resize:vertical}
 .actions{margin:14px 0 8px}
 #freeze{background:var(--accent);color:#102015;font-weight:650}
 #status,.warning{color:var(--gold)}
+.footage{position:relative}
+#marker{position:absolute;transform:translate(-50%,-50%);width:23px;height:23px;border:2px solid var(--accent);border-radius:50%;box-shadow:0 0 0 1px #1c2827;pointer-events:none}
+#point{padding:0 15px 15px;color:var(--sub)}
 #notes{padding:12px}
 #notes button{display:block;width:100%;white-space:normal;text-align:left;margin:8px 0}
 a{color:var(--accent)}

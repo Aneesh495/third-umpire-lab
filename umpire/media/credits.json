@@ -16,8 +16,8 @@
         [
           23,
           "Ball above the bowler after release",
-          402,
-          15
+          409,
+          13
         ],
         [
           33,
@@ -28,14 +28,14 @@
         [
           35,
           "Ball near the surface",
-          256,
+          270,
           283
         ],
         [
           42,
           "Ball near the keeper's gloves",
-          164,
-          183
+          178,
+          222
         ]
       ]
     },
@@ -50,20 +50,20 @@
         [
           31,
           "Ball above the bowler after release",
-          465,
+          432,
           61
         ],
         [
           40,
           "Ball descending toward the pitch",
-          326,
-          254
+          322,
+          253
         ],
         [
           46,
           "Ball rising in front of the striker",
           263,
-          217
+          252
         ],
         [
           49,

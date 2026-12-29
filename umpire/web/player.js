@@ -5,7 +5,7 @@ const names = {borderline:"Borderline LBW", nick:"Bat edge", doubt:"Doubtful tra
   crease:"Run out", blocked:"Occlusion", high:"Bail height", import:"Imported capture"};
 let entry, result, frame, frozen, timer;
 const selected = new Map();
-const ms = t => (1000*t).toFixed(1)+" ms";
+const ms = t => (Math.abs(t)<.00005 ? "0.0" : (1000*t).toFixed(1))+" ms";
 const mm = x => (x*1000).toFixed(1)+" mm";
 function button(title, run) {
   const node = document.createElement("button");
@@ -171,7 +171,7 @@ function describe() {
   $("summary").replaceChildren(title,reason);
   for (const id of ["measurements","metrics","links"]) $(id).replaceChildren();
   row("measurements","On field",c.original);
-  row("measurements","Edition",profile.name+" · "+profile.edition);
+  row("measurements","Edition",profile.name.includes(profile.edition) ? profile.name : profile.name+" · "+profile.edition);
   if (result.rules.wicket) {
     const check = browserRule(c,flight,profile);
     if (check.wicket!==result.rules.wicket || (result.decision!=="review" && check.outcome!==result.decision))
@@ -254,14 +254,26 @@ $("play").onclick=()=>{
   $("play").textContent="Pause";
   timer=setInterval(()=>frame===Number($("scrub").max)?stop():show(frame+1),95);
 };
+let currentClip;
+function marker(n) {
+  const point = currentClip?.points[n];
+  $("marker").hidden = !point;
+  $("point").textContent = point ? "2D ball estimate · "+point.center.map(Math.round).join(", ")+" px" : "No reliable ball point";
+  if (point) {
+    $("marker").style.left = point.center[0]/9.6+"%";
+    $("marker").style.top = point.center[1]/5.4+"%";
+  }
+}
 function seek(index) {
   const n = Math.max(0,Math.min(index,99));
   $("clip").pause();
   $("clip").currentTime=(n+.1)/25;
   $("seek").value=n;
   $("index").textContent="Frame "+n;
+  marker(n);
 }
 function footage(clip) {
+  currentClip = clip;
   $("clip").src="data:video/webm;base64,"+clip.video;
   $("notes").replaceChildren();
   for (const other of data.credits.clips) $("notes").append(button(other.title,()=>footage(other)));
@@ -279,6 +291,7 @@ $("clip").ontimeupdate=()=>{
   const index=Math.min(99,Math.floor($("clip").currentTime*25));
   $("seek").value=index;
   $("index").textContent="Frame "+index;
+  marker(index);
 };
 $("back").onclick=()=>seek(Number($("seek").value)-1);
 $("ahead").onclick=()=>seek(Number($("seek").value)+1);

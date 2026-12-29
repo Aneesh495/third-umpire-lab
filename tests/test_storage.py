@@ -6,7 +6,15 @@ from umpire import LabError
 from umpire.fixtures import DEMOS, delivery
 from umpire.receipt import seal, verify_action
 from umpire.storage import digest, encode, pack, read_json, stage, unpack
-from umpire.workstation import build, verify
+from umpire.workstation import build, same_measurement, verify
+
+
+def test_cross_platform_roundoff():
+    original = {"point": [1., 2., 3.], "frame": 27, "decision": "out"}
+    assert same_measurement(original, dict(original, point=[1., 2., 3. + 5e-13]))
+    assert not same_measurement(original, dict(original, point=[1., 2., 3. + 1e-7]))
+    assert not same_measurement(original, dict(original, frame=27.0))
+    assert not same_measurement(original, dict(original, decision="not out"))
 
 
 def test_atomic_recovery(tmp_path):

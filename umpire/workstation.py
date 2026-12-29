@@ -1,5 +1,6 @@
 """Build a portable review directory without retaining partial writes."""
 
+from math import isclose
 from pathlib import Path
 
 from . import require
@@ -42,6 +43,19 @@ def build(destination, input_path=None):
     return dict(directory=str(destination), cases=len(entries), page=str(destination / "review.html"))
 
 
+def same_measurement(stored, replay):
+    """Allow roundoff across BLAS implementations, never a changed schema or policy."""
+    if type(stored) is not type(replay):
+        return False
+    if isinstance(stored, dict):
+        return stored.keys() == replay.keys() and all(same_measurement(stored[k], replay[k]) for k in stored)
+    if isinstance(stored, list):
+        return len(stored) == len(replay) and all(same_measurement(a, b) for a, b in zip(stored, replay))
+    if isinstance(stored, float):
+        return isclose(stored, replay, abs_tol=1e-10, rel_tol=0)
+    return stored == replay
+
+
 def verify(directory, action=None):
     manifest = read_json((directory / "manifest.json").read_bytes())
     source = source_hash()
@@ -57,7 +71,7 @@ def verify(directory, action=None):
         path = directory / (name + ".tul")
         original = read_json((directory / (name + ".json")).read_bytes())
         replay = record(unpack(path), path, source)
-        require(original == replay, "REPLAY", "Measurements or decision changed")
+        require(same_measurement(original, replay), "REPLAY", "Measurements or decision changed")
         if action and original["case"]["id"] == action["case"]:
             verify_action(original, action)
             actions += 1

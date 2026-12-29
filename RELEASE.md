@@ -1,4 +1,4 @@
-# Third Umpire Lab 0.1.0rc1
+# Third Umpire Lab 0.1.0rc2
 
 Research preview from SOURCE_REVISION.
 
@@ -11,6 +11,10 @@ The measurements archive includes generated case rows, the independent checks,
 native and browser comparisons, screenshots and three exported decisions. The
 separate points and controls files record the real clip evaluation and six
 rehashed evidence mutations. SHA256SUMS covers the release payloads.
+
+The preview fixes a cross-platform replay discrepancy observed before
+publication. File hashes, schema, decisions and citations are exact.
+The numeric tolerance applies only to floating-point measurements.
 
 The generated campaign contains 360 deliveries. Its geometry and acoustic rates
 apply to the miniature rig. The two annotated single-camera match excerpts are

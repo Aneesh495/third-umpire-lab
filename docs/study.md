@@ -50,4 +50,7 @@ verifier regenerates the raw arrays, checks the input fingerprints, compares
 the independent outcomes and validates counters. Numeric comparisons allow
 1e-7 absolute or relative error. A different codec or numeric library can
 cause reproducibility failures. Keep the original evidence and record the
-failure. No billable compute or remote training is required.
+failure. Regenerate on the same platform as run.json for byte-identical
+input hashes. The simulated renderer uses floating-point operations whose
+last bits can vary by platform. Compare independent runs through the reported
+metrics and decisions. No billable compute or remote training is required.

@@ -25,7 +25,7 @@ from .audit import audit
 
 def research_hash():
     root = Path(__file__).parent
-    files = [*root.glob("*.py"), *root.glob("*.cpp")]
+    files = [*root.glob("*.py"), *root.glob("*.cpp"), *root.glob("*.json")]
     return digest(encode({f.name: digest(f.read_bytes()) for f in files}))
 
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Umpire Lab</title>
+<style>@style.css</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"></span>Third Umpire Lab</div>
+  <nav><button id="lab" aria-pressed="true">Review</button><button id="footage">Match footage</button></nav>
+  <span class="tag">Independent research</span>
+</header>
+<main>
+<section id="desk">
+  <div id="cases" aria-label="Select a case"></div>
+  <div class="layout">
+    <div class="left">
+      <div class="angles">
+        <div class="camera"><div class="bar"><b>Square leg</b><button id="cite0"></button></div><canvas id="view0" width="640" height="360"></canvas></div>
+        <div class="camera"><div class="bar"><b>Bowler end</b><button id="cite1"></button></div><canvas id="view1" width="640" height="360"></canvas></div>
+      </div>
+      <div class="transport">
+        <button id="prev" aria-label="Previous frame">‹</button>
+        <button id="play">Play</button>
+        <button id="next" aria-label="Next frame">›</button>
+        <input id="scrub" type="range" min="0" value="0" aria-label="Review frame">
+        <output id="time"></output>
+        <button id="impact">Impact</button>
+        <button id="bounce">Bounce</button>
+      </div>
+      <div class="signals">
+        <div class="bar"><b>Microphones</b><span id="acoustic"></span></div>
+        <canvas id="wave" width="1050" height="120" aria-label="Peak waveform and contact time"></canvas>
+        <div id="thermal"></div>
+      </div>
+      <details id="calibration"><summary>Calibration &amp; frame coverage</summary><div id="metrics"></div></details>
+      <div id="links"></div>
+    </div>
+    <aside>
+      <div class="bar"><b id="kind"></b><span class="tag" id="origin"></span></div>
+      <div id="summary"></div>
+      <canvas id="wicket" width="300" height="212" aria-label="Predicted ball at the wicket"></canvas>
+      <div id="measurements"></div>
+      <div class="reviewer">
+        <label for="name">Reviewer</label><input id="name" maxlength="64" autocomplete="off">
+        <label for="verdict">Decision</label><select id="verdict"></select>
+        <label for="reason">Reason</label><textarea id="reason" rows="2" maxlength="500"></textarea>
+        <div class="actions"><button id="freeze">Freeze evidence</button><button id="export" disabled>Export JSON</button></div>
+        <output id="status" role="status"></output>
+      </div>
+    </aside>
+  </div>
+</section>
+<section id="real" hidden>
+  <div class="layout">
+    <div class="left"><video id="clip" controls muted playsinline></video>
+      <div class="transport"><button id="back">‹</button><input type="range" id="seek" min="0" max="99" value="0" aria-label="Match frame"><button id="ahead">›</button><output id="index"></output></div>
+      <div id="credit"></div>
+    </div>
+    <aside><div class="bar"><b>Single camera</b><span class="tag">Observed</span></div><div id="notes"></div></aside>
+  </div>
+</section>
+</main>
+<script id="data" type="application/json">@data</script>
+<script>@rules.js</script>
+<script>@player.js</script>
+</body>
+</html>

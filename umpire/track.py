@@ -20,7 +20,7 @@ def inspect_view(stream, frames):
     require(times[0] < times[-1] <= times[0] + 4, "FRAMES", "Capture exceeds four seconds")
     hits = [detect(frame) for frame in frames]
     impact = float(times[list(ids).index(stream["impact"])])
-    return dict(id=stream["id"], times=times.tolist(), hits=hits, impact=impact,
+    return dict(id=stream["id"], frames=ids.tolist(), times=times.tolist(), hits=hits, impact=impact,
                 missing=[int(n) for n in sorted(set(range(ids[0], ids[-1] + 1)) - set(ids))],
                 rms=camera.rms, uncertainty=clock.bound), camera
 

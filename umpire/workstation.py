@@ -1,0 +1,64 @@
+"""Build a portable review directory without retaining partial writes."""
+
+from pathlib import Path
+
+from . import require
+from .fixtures import DEMOS, delivery
+from .receipt import verify_action
+from .review import review
+from .storage import digest, encode, pack, read_json, source_hash, stage, unpack
+
+
+def record(capture, path, source):
+    result = review(capture)
+    result["source_sha256"] = source
+    result["capture_sha256"] = digest(path.read_bytes())
+    return result
+
+
+def build(destination, input_path=None):
+    from .webpage import write_page
+
+    source = source_hash()
+    inputs = [("import", None)] if input_path else list(DEMOS.items())
+    entries = []
+    with stage(destination) as pending:
+        for name, fixture in inputs:
+            path = pending / (name + ".tul")
+            if input_path:
+                capture = unpack(input_path)
+                path.write_bytes(input_path.read_bytes())
+            else:
+                capture, _ = delivery(*fixture, demo=True)
+                pack(capture, path)
+            result = record(capture, path, source)
+            (pending / (name + ".json")).write_bytes(encode(result))
+            entries.append((name, capture, result))
+        write_page(pending, entries)
+        index = {file.name: digest(file.read_bytes()) for file in pending.iterdir()}
+        (pending / "manifest.json").write_bytes(encode(dict(version=1, cases=[e[0] for e in entries],
+                                                            source=source, files=index)))
+    return dict(directory=str(destination), cases=len(entries), page=str(destination / "review.html"))
+
+
+def verify(directory, action=None):
+    manifest = read_json((directory / "manifest.json").read_bytes())
+    source = source_hash()
+    require(manifest["version"] == 1 and manifest["source"] == source, "SOURCE", "Wrong source revision")
+    cases = manifest["cases"]
+    require(cases in (["import"], list(DEMOS)), "MANIFEST", "Unexpected cases")
+    expected = {"review.html", *(name + ext for name in cases for ext in (".json", ".tul"))}
+    require(set(manifest["files"]) == expected, "MANIFEST", "Missing or unexpected files")
+    for name, checksum in manifest["files"].items():
+        require(digest((directory / name).read_bytes()) == checksum, "HASH", "Changed file " + name)
+    actions = 0
+    for name in cases:
+        path = directory / (name + ".tul")
+        original = read_json((directory / (name + ".json")).read_bytes())
+        replay = record(unpack(path), path, source)
+        require(original == replay, "REPLAY", "Measurements or decision changed")
+        if action and original["case"]["id"] == action["case"]:
+            verify_action(original, action)
+            actions += 1
+    require(not action or actions == 1, "VERDICT", "No matching case")
+    return dict(verified=len(cases), actions=actions, source_sha256=source)

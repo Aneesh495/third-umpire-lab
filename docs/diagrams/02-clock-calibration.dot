@@ -1,0 +1,8 @@
+digraph {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=.32, ranksep=.44, pad=.2]
+  node [shape=box, style="rounded,filled", fillcolor="#e5efea", color="#2a584e", fontcolor="#173934", fontname="Helvetica", fontsize=13, margin=".18,.14"]
+  edge [color="#2a584e", penwidth=1.6, arrowsize=.7]
+  "Device ticks" [fillcolor="#f6ebd4"]
+  "Paired frames" [fillcolor="#c4e69f"]
+  "Device ticks" -> "Pulse fit" -> "Master seconds" -> "Paired frames"
+}

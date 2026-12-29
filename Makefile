@@ -3,7 +3,7 @@ REVISION = $(shell git rev-parse HEAD)
 OUT ?= .local
 CHROME_ARG = $(if $(CHROME),--chrome "$(CHROME)",)
 
-.PHONY: bootstrap test demo acceptance verify release
+.PHONY: bootstrap test demo acceptance verify release physical
 bootstrap:
 	python3.13 -m venv .venv
 	$(PY) -m pip install --no-cache-dir -r requirements-dev.txt
@@ -25,6 +25,11 @@ acceptance:
 verify:
 	$(PY) -m umpire.cli verify $(OUT)/desk
 	$(PY) -m research.verify $(OUT)/study $(REVISION)
+
+physical:
+	$(PY) -m research.fetch_physical $(OUT)/physical-inputs
+	$(PY) -m research.physical $(OUT)/physical-inputs $(OUT)/study/physical.json
+	$(PY) -m research.physical $(OUT)/physical-inputs $(OUT)/study/physical.json --verify
 
 release:
 	$(PY) -m research.release $(OUT) $(REVISION)

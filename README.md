@@ -45,7 +45,7 @@ for the two browser checks.
 .venv/bin/umpire verify .local/one --receipt .local/edge.json
 ```
 
-For a wheel install, use `python3.13 -m pip install third_umpire_lab-0.1.0rc3-py3-none-any.whl`.
+For a wheel install, use `python3.13 -m pip install third_umpire_lab-0.1.0rc4-py3-none-any.whl`.
 The entry point is `umpire`. The embedded workstation is generated locally by
 `umpire demo desk`. The [recording guide](docs/operator.md) covers direct
 video and WAV import with the optional video dependency.
@@ -68,7 +68,8 @@ synchronized stereo or physical edge reference.
 - [Architecture, decisions and diagrams](docs/architecture.md)
 - [Footage license and attribution](umpire/media/NOTICE.txt)
 
-The release evidence is the source for exact totals. The project still needs
-calibrated practice footage, independently measured stereo and audio timing,
-and real radiometric localization. Thermal is explicitly unavailable in the
-demo. Review results belong to the operator.
+The separate physical checks use stereo checkerboards, microphone impulse
+responses and a thermal reference plate. Run `make physical` after the study
+to download and replay those inputs. The project still needs synchronized
+practice footage, measured cross-device drift and radiometric bat-contact
+localization. Thermal is unavailable in the demo.

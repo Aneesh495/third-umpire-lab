@@ -15,7 +15,9 @@ jobs:
           python-version: '3.13.11'
       - run: make bootstrap test demo
       - run: .venv/bin/python -m playwright install --with-deps chromium
-      - run: make acceptance verify release
+      - run: make acceptance verify
+      - run: make physical
+      - run: make release
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ github.sha }}

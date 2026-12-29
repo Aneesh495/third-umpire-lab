@@ -11,8 +11,8 @@ from .thermal_plate import PLATE_NAME, PLATE_SHA, SDK, SDK_FILES
 
 
 def get(path, url, sha, limit):
-    subprocess.run(["curl", "-fsSL", "--max-time", "120", "--max-filesize", str(limit),
-                    "-o", str(path), url], check=True, timeout=130)
+    subprocess.run(["curl", "-fsSL", "--retry", "2", "--retry-max-time", "150", "--max-time", "120",
+                    "--max-filesize", str(limit), "-o", str(path), url], check=True, timeout=270)
     check(digest(path.read_bytes()) == sha, path.name+" source digest")
 
 

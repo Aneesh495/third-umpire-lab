@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "third-umpire-lab"
-version = "0.1.0rc3"
+version = "0.1.0rc4"
 description = "An independent cricket review workstation for calibrated, time-aligned evidence"
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.2.6", "opencv-python-headless==4.12.0.88"]

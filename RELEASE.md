@@ -1,4 +1,4 @@
-# Third Umpire Lab 0.1.0rc3
+# Third Umpire Lab 0.1.0rc4
 
 Research preview from SOURCE_REVISION.
 
@@ -12,18 +12,18 @@ native and browser comparisons, screenshots and four exported decisions. The
 separate points and controls files record the real clip evaluation and seven
 rehashed evidence mutations. SHA256SUMS covers the release payloads.
 
-This preview adds direct video and WAV import, withheld ruler and clock checks,
-uncertainty at the impact line and a verified reviewer override. Install the
-wheel with the video extra to use recording.json. The importer preserves
-presentation timestamps and frame ID gaps. See docs/operator.md for the format.
-The verifier also checks the browser's embedded evidence against the capture.
+This preview adds a physical calibration study and a photographic setup guide.
+Open study/physical.json and practice/README.md in measurements.zip. The study
+uses real checkerboard photographs, room impulse responses and thermal sensor
+readings from a reference plate. See docs/physical.md for the protocol, source
+links, licenses and limitations. The studies use independent instruments.
 
 The generated campaign contains 360 deliveries. Its geometry and acoustic rates
 apply to the miniature rig. The two annotated single-camera match excerpts are
 credited to Acabashi under CC BY-SA 4.0. The tool has no ICC approval.
 
-Open gates include physical stereo and impulse calibration, 300 real labelled
-deliveries, synchronized practice recordings, radiometric hardware validation,
-and original practice photography. The full flagship size and history targets
-remain open. The approved system list and the two supported policy editions are
-documented in the repository.
+Open gates include full-scale stereo flight validation, synchronized cricket
+audio and video, labelled bat contacts, radiometric localization on a moving
+bat, and original practice photography. The full flagship size and history
+targets remain open. The approved system list and the two supported policy
+editions are documented in the repository.

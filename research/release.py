@@ -32,6 +32,12 @@ def build(out, revision):
     check(metadata["revision"] == revision and metadata["source"] == source_hash(), "Wrong revision")
     check(metadata["campaign_source"] == research_hash(), "Wrong campaign source")
     check(metrics["cases"] == 360 and metrics["origin"] == "generated", "Incomplete study")
+    physical = read_json((out/"study/physical.json").read_bytes())
+    check(physical["source_sha256"] == metadata["source"] and
+          physical["research_sha256"] == metadata["campaign_source"], "Physical source mismatch")
+    check(physical["physical_grid"]["right_error_px"]["n"] == 216 and
+          physical["thermal_plate"]["error_k"]["n"] == 420 and
+          len(physical["room_responses"]["results"]) == 4, "Incomplete physical measurements")
     controls = read_json((out/"controls.json").read_bytes())
     check(controls.get("player") == "PLAYER" and len(controls) == 7 and
           all(v == "REPLAY" for k,v in controls.items() if k != "player"), "Negative controls")
@@ -57,7 +63,7 @@ def build(out, revision):
             check(subprocess.run([binary, "demo", "sample"], cwd=temp, timeout=60).returncode == 2,
                   "Duplicate destination accepted")
         archive(target/"workstation.zip", [out/"desk"])
-        archive(target/"measurements.zip", [out/"study", out/"browser"])
+        archive(target/"measurements.zip", [out/"study", out/"browser", Path("docs/practice")])
         for name in ("points.json", "controls.json"):
             shutil.copyfile(out/name, target/name)
         notes = Path("RELEASE.md").read_text().replace("SOURCE_REVISION",revision)

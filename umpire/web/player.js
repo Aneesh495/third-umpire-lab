@@ -6,6 +6,7 @@ const names = {borderline:"Borderline LBW", nick:"Bat edge", doubt:"Doubtful tra
 let entry, result, frame, frozen, timer;
 const selected = new Map();
 const ms = t => (Math.abs(t)<.00005 ? "0.0" : (1000*t).toFixed(1))+" ms";
+const impactTime = () => result.tracking.views.reduce((sum,v)=>sum+v.impact,0)/2;
 const mm = x => (x*1000).toFixed(1)+" mm";
 function button(title, run) {
   const node = document.createElement("button");
@@ -28,11 +29,12 @@ function nearest(times, t) {
 function drawFrame(index, t) {
   const view = result.tracking.views[index];
   const camera = entry.cameras[index];
-  const i = nearest(view.times, t);
+  const pair = result.tracking.rows.find(row => row.indices[0]===frame);
+  const i = pair ? pair.indices[index] : nearest(view.times, t);
   const canvas = $("view"+index);
   const ctx = canvas.getContext("2d");
   const cite = $("cite"+index);
-  const available = Math.abs(view.times[i]-t)<=.004;
+  const available = index===0 || !!pair;
   cite.textContent = available ? view.id+" · "+view.frames[i] : "Missing frame";
   cite.disabled = !available;
   canvas.dataset.frame = available ? view.frames[i] : "";
@@ -81,7 +83,7 @@ function drawFrame(index, t) {
 }
 function waveform(t) {
   const canvas = $("wave"), ctx = canvas.getContext("2d");
-  const x = time => (time+.075)*7000;
+  const x = time => (time-impactTime()+.075)*7000;
   ctx.fillStyle = "#152225";
   ctx.fillRect(0,0,1050,120);
   for (let i=0;i<2;i++) {
@@ -105,7 +107,7 @@ function waveform(t) {
   ctx.fillStyle = "#b9e980";
   ctx.fillRect(x(t),0,2,120);
   ctx.fillStyle = "#f3f3f3";
-  ctx.fillRect(x(0),0,1,120);
+  ctx.fillRect(x(impactTime()),0,1,120);
 }
 function stop() {
   clearInterval(timer);
@@ -117,7 +119,7 @@ function show(index) {
   frame = Math.max(0,Math.min(index,view.times.length-1));
   const t = view.times[frame];
   $("scrub").value = frame;
-  $("time").textContent = ms(t);
+  $("time").textContent = ms(t-impactTime());
   drawFrame(0,t);
   drawFrame(1,t);
   waveform(t);
@@ -141,8 +143,9 @@ function chart() {
   ctx.strokeRect(X(-half),Z(top),half*470,top*235);
   ctx.setLineDash([]);
   ctx.fillStyle = "#e5c99c";
-  for (const a of [-.08,0,.08]) ctx.fillRect(X(a)-3,Z(.7112),6,167);
-  ctx.fillRect(X(-.11),Z(.723),52,3);
+  const [width,stump,bail] = result.case.wicket;
+  for (const a of [-width*.7,0,width*.7]) ctx.fillRect(X(a)-3,Z(stump),6,stump*235);
+  if (bail>0) ctx.fillRect(X(-width*.96),Z(stump+bail),width*1.92*235,3);
   ctx.fillStyle = "#9db1b1";
   ctx.font = "12px system-ui";
   ctx.fillText("Leg",23,192);
@@ -185,7 +188,7 @@ function describe() {
   if (flight && flight.clearance!==null) row("measurements","Bat distance",mm(flight.clearance));
   row("measurements","Acoustic",result.sound.label);
   row("measurements","Geometry",flight?.contact || "unavailable");
-  $("acoustic").textContent = result.sound.events.map(e => e.time===null?"quiet":ms(e.time)).join(" / ");
+  $("acoustic").textContent = result.sound.events.map(e => e.time===null?"quiet":ms(e.time-impactTime())).join(" / ");
   $("listen").disabled = entry.audio.length===0;
   const thermal = result.thermal;
   $("heat").hidden = thermal.status !== "measured";
@@ -221,9 +224,9 @@ function describe() {
   row("metrics","Capture SHA-256",result.capture_sha256);
   $("links").append(button("First interception",()=>jump(result.tracking.views[0].impact)));
   for (const e of result.sound.events) if (e.time!==null)
-    $("links").append(button(e.id+" · "+ms(e.time),()=>jump(e.time)));
+    $("links").append(button(e.id+" · "+ms(e.time-impactTime()),()=>jump(e.time)));
   for (const [label,e] of Object.entries(result.events))
-    $("links").append(button(label+" · "+ms(e.time),()=>jump(e.time)));
+    $("links").append(button(label+" · "+ms(e.time-impactTime()),()=>jump(e.time)));
   chart();
 }
 function select(item) {
@@ -240,7 +243,9 @@ function select(item) {
   $("reason").value = frozen?.reason || "";
   for (const id of ["name","reason","verdict","freeze"]) $(id).disabled = !!frozen;
   $("export").disabled = !frozen;
-  $("status").textContent = frozen ? "Evidence frozen" : "";
+  $("status").textContent = frozen ? "Evidence frozen · "+frozen.choice : "";
+  $("reason").placeholder = "Explain your decision";
+  if (result.choices.length===3) $("reason").placeholder = "Explain any decision to retain the original call";
   describe();
   jump(result.tracking.views[0].impact);
   if (frozen) jump(result.tracking.views[0].times[result.tracking.views[0].frames.indexOf(frozen.citations[0].frame)]);
@@ -249,11 +254,14 @@ $("freeze").onclick = () => {
   const reviewer = $("name").value.trim(), reason = $("reason").value.trim();
   const choice = $("verdict").value;
   const citations = result.tracking.views.map((view,i)=>({id:view.id,frame:Number($("view"+i).dataset.frame)}));
-  if (!reviewer || !reason || citations.some((c,i)=>!$("view"+i).dataset.frame)) {
+  if (!result.choices.includes(choice) || !reviewer || !reason || citations.some((c,i)=>!$("view"+i).dataset.frame)) {
     $("status").textContent = "Enter a reviewer, reason and paired frame.";
     return;
   }
-  frozen = {version:1, case:result.case.id,evidence_sha256:entry.hash,reviewer,choice,reason,citations,
+  frozen = {version:2, case:result.case.id,evidence_sha256:entry.hash,reviewer,choice,reason,citations,
+    findings:{profile:result.case.profile, original:result.case.original, recommendation:result.decision,
+      reason:result.reason, boundaries:result.rules, acoustic:result.sound.label, thermal:result.thermal.status,
+      hit_probability:result.forecast?.hit_probability ?? null, capture_sha256:result.capture_sha256},
     state:choice==="defer"?"deferred":"decided"};
   selected.set(entry.hash,frozen);
   select(entry);
@@ -289,7 +297,7 @@ $("next").onclick=()=>{stop();show(frame+1)};
 $("scrub").oninput=()=>{stop();show(Number($("scrub").value))};
 $("impact").onclick=()=>jump(result.tracking.views[0].impact);
 $("bounce").onclick=()=>jump(result.tracking.flight.model.bounce);
-$("wave").onclick=e=>jump(e.offsetX/$("wave").clientWidth*.15-.075);
+$("wave").onclick=e=>jump(impactTime()+e.offsetX/$("wave").clientWidth*.15-.075);
 $("play").onclick=()=>{
   if (timer) return stop();
   if (frame===Number($("scrub").max)) show(0);

@@ -30,6 +30,11 @@ point is the furthest grounded part.
 
 ## 4. Preserve and challenge a decision
 
+Select Bail height. The Test edition projects a hit above the stump tops
+but inside the bail extension. Open Calibration to compare the 2024 edition.
+The reviewer may retain the original not-out decision if the evidence is
+insufficient. Explain that choice in the reason field.
+
 Select a paired frame, enter a reviewer and reason, then freeze and export.
 [receipt.py](../umpire/receipt.py) checks the frame IDs, time tolerance,
 allowed decisions and evidence digest. [workstation.py](../umpire/workstation.py)

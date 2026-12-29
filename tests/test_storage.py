@@ -60,6 +60,9 @@ def test_replay_and_review(tmp_path):
     citations = [dict(id=v["id"], frame=27) for v in record["tracking"]["views"]]
     action = seal(record, "not out", "Reviewer", "Marginal", citations)
     assert verify(path, action)["actions"] == 1
+    assert action["findings"]["boundaries"]["wicket"] == "umpire's call"
+    with pytest.raises(LabError, match="disagrees"):
+        verify_action(record, dict(action, findings=dict(action["findings"], thermal="measured")))
     with pytest.raises(LabError, match="permitted"):
         verify_action(record, dict(action, choice="out"))
     with pytest.raises(LabError, match="frame"):

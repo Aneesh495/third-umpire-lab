@@ -12,6 +12,7 @@ REVIEWS = {
     "Borderline LBW": ("not out", "The center passes outside the off stump, with overlap."),
     "Bat edge": ("edge", "Both corrected onsets coincide with the marked bat."),
     "Doubtful transient": ("defer", "The late transient does not resolve first contact."),
+    "Bail height": ("not out", "I retain the on-field decision because the estimated spread straddles the bail."),
 }
 
 
@@ -40,6 +41,12 @@ def exercise(directory, out, chrome):
             download.value.save_as(target)
             action = json.loads(target.read_text())
             assert verify(directory, action)["actions"] == 1
+            if name == "Bail height":
+                assert action["findings"]["recommendation"] == "out"
+                assert action["findings"]["original"] == "not out"
+                assert action["choice"] == "not out"
+            if name == "Borderline LBW":
+                assert action["findings"]["boundaries"]["wicket"] == "umpire's call"
         page.get_by_role("button", name="Occlusion").click()
         assert page.locator("#verdict option").count() == 1
         page.locator("#footage").click()

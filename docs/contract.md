@@ -37,8 +37,10 @@ No extraction is needed for intake. Use UTF-8, finite numbers and unique keys.
 
 Each case JSON has the input SHA-256 and a digest of the installed package
 source, assets and profiles. The desk manifest covers the page and inputs.
-The receipt carries a hash of canonical case JSON, the paired frame IDs and
-a reviewer decision. A hash detects changes. It does not authenticate a signer.
+The v2 receipt carries a hash of canonical case JSON, the paired frame IDs,
+a reviewer decision and the findings behind it. The verifier checks the original
+call, profile, boundaries, sensor status and recommendation as well as the
+reviewer selection. The v1 format remains readable with its original desk. A hash detects changes. It does not authenticate a signer.
 Use the original desk with the receipt. A full replay recomputes the decision
 from the source frames and samples. Cross-platform replay allows absolute
 roundoff of 1e-10 for floating measurements. The digest, types, frame IDs,

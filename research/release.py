@@ -35,7 +35,7 @@ def build(out, revision):
     controls = read_json((out/"controls.json").read_bytes())
     check(len(controls) == 6 and set(controls.values()) == {"REPLAY"}, "Negative controls")
     receipts = list((out/"browser").glob("*.receipt.json"))
-    check(len(receipts) == 3, "Browser actions")
+    check(len(receipts) == 4, "Browser actions")
     for path in receipts:
         verify(out/"desk", read_json(path.read_bytes()))
     with stage(out/"release") as target:

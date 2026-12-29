@@ -15,11 +15,22 @@ def seal(record, choice, reviewer, reason, citations):
                 "CITATION", "Unknown frame")
         times.append(view["times"][view["frames"].index(citation["frame"])])
     require(abs(times[0]-times[1]) <= .004, "CITATION", "Frames are outside the pairing tolerance")
-    return dict(version=1, case=record["case"]["id"], evidence_sha256=digest(encode(record)),
+    selected = [v["frames"].index(c["frame"]) for v,c in zip(record["tracking"]["views"],citations)]
+    require(any(r["indices"] == selected for r in record["tracking"]["rows"]), "CITATION", "No stereo pair")
+    forecast = record["forecast"]
+    findings = dict(profile=record["case"]["profile"], original=record["case"]["original"],
+                    recommendation=record["decision"], reason=record["reason"], boundaries=record["rules"],
+                    acoustic=record["sound"]["label"], thermal=record["thermal"]["status"],
+                    hit_probability=forecast["hit_probability"] if forecast else None,
+                    capture_sha256=record["capture_sha256"])
+    return dict(version=2, findings=findings, case=record["case"]["id"], evidence_sha256=digest(encode(record)),
                 reviewer=reviewer.strip(), choice=choice, reason=reason.strip(), citations=citations,
                 state="deferred" if choice == "defer" else "decided")
 
 
 def verify_action(record, action):
     calculated = seal(record, action["choice"], action["reviewer"], action["reason"], action["citations"])
-    require(calculated == action, "VERDICT", "Receipt disagrees with the evidence")
+    if action["version"] == 1:
+        calculated["version"] = 1
+        del calculated["findings"]
+    require(encode(calculated) == encode(action), "VERDICT", "Receipt disagrees with the evidence")

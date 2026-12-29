@@ -8,7 +8,7 @@ with a reviewer and reason. Export the receipt and keep it with the desk directo
 
 Install the wheel with Python 3.13 and run `umpire verify desk --receipt receipt.json`.
 The measurements archive includes generated case rows, the independent checks,
-native and browser comparisons, screenshots and three exported decisions. The
+native and browser comparisons, screenshots and four exported decisions. The
 separate points and controls files record the real clip evaluation and six
 rehashed evidence mutations. SHA256SUMS covers the release payloads.
 

@@ -11,6 +11,7 @@ HALF = .1143
 TOP = .7112
 BAIL = .012
 CREASE = 1.2192
+MARKER_HEIGHT = .14
 
 
 def rig(index, rng):
@@ -53,7 +54,7 @@ def background(camera):
 
 def render(camera, base, ball, bat):
     frame = base.copy()
-    bat_uv, ball_uv = camera.project([bat, ball])
+    bat_uv, ball_uv = camera.project([np.asarray(bat) + [0, 0, MARKER_HEIGHT], ball])
     toe, handle = camera.project([np.asarray(bat) - [0, 0, .24], np.asarray(bat) + [0, 0, .53]])
     cv2.line(frame, tuple(toe.round().astype(int)), tuple(handle.round().astype(int)),
              (72, 108, 151), 6, cv2.LINE_AA)

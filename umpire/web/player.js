@@ -186,7 +186,22 @@ function describe() {
   row("measurements","Acoustic",result.sound.label);
   row("measurements","Geometry",flight?.contact || "unavailable");
   $("acoustic").textContent = result.sound.events.map(e => e.time===null?"quiet":ms(e.time)).join(" / ");
+  $("listen").disabled = entry.audio.length===0;
   const thermal = result.thermal;
+  $("heat").hidden = thermal.status !== "measured";
+  if (thermal.status === "measured") {
+    const ctx = $("heat").getContext("2d");
+    ctx.clearRect(0,0,330,110);
+    thermal.residual_k.forEach((line,y)=>line.forEach((v,x)=>{
+      const intensity = Math.min(255,Math.round(Math.abs(v)*90));
+      ctx.fillStyle = v>0 ? "rgb("+intensity+",60,40)" : "rgb(30,55,"+intensity+")";
+      ctx.fillRect(x*10,y*10,10,10);
+    }));
+    ctx.fillStyle = "#e8efeb";
+    ctx.font = "12px system-ui";
+    ctx.fillText("Residual relative to baseline",124,36);
+    ctx.fillText("Peak "+thermal.offset_px.join(", ")+" px",124,60);
+  }
   $("thermal").textContent = thermal.status==="measured" ?
     "Thermal · "+thermal.peak_k.toFixed(2)+" K residual, frame "+thermal.frame :
     "Thermal · Unavailable";
@@ -195,6 +210,14 @@ function describe() {
     row("metrics","Dropped frames",v.missing.join(", ") || "None");
   });
   if (flight) row("metrics","Flight residual",mm(flight.model.rms));
+  if (flight && flight.projectable) row("metrics","Model uncertainty",mm(flight.uncertainty));
+  if (result.sound.features) row("metrics","Delay mismatch",result.sound.features[4].toFixed(3)+" ms");
+  for (const [label,e] of Object.entries(result.events)) row("metrics",label,e.xyz.map(mm).join(" / "));
+  if (result.rules.wicket) {
+    const alt = c.profile==="test-2026" ? "cup-2024" : "test-2026";
+    const other = browserRule(c,flight,data.profiles[alt]);
+    row("metrics","Other edition",data.profiles[alt].name+" · "+other.wicket+" · "+other.outcome);
+  }
   row("metrics","Capture SHA-256",result.capture_sha256);
   $("links").append(button("First interception",()=>jump(result.tracking.views[0].impact)));
   for (const e of result.sound.events) if (e.time!==null)
@@ -241,6 +264,25 @@ $("export").onclick = () => {
   link.href = URL.createObjectURL(new Blob([JSON.stringify(frozen,null,2)],{type:"application/json"}));
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+let player;
+$("listen").onclick=async()=>{
+  player ??= new AudioContext();
+  await player.resume();
+  const start = player.currentTime + .01;
+  const first = Math.min(...entry.audio.map(a=>a.start));
+  for (const audio of entry.audio) {
+    const bytes = Uint8Array.from(atob(audio.pcm), ch=>ch.charCodeAt(0));
+    const pcm = new Int16Array(bytes.buffer);
+    const buffer = player.createBuffer(1,pcm.length,audio.hz);
+    buffer.getChannelData(0).set(Float32Array.from(pcm,x=>x/32768));
+    const source = player.createBufferSource();
+    source.buffer = buffer;
+    const gain = player.createGain();
+    gain.gain.value = 1/entry.audio.length;
+    source.connect(gain).connect(player.destination);
+    source.start(start + audio.start-first);
+  }
 };
 $("prev").onclick=()=>{stop();show(frame-1)};
 $("next").onclick=()=>{stop();show(frame+1)};

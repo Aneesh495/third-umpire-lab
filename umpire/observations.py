@@ -37,7 +37,12 @@ def adjudicate(case, events, flight):
     if "pad" in events and "bat" in events:
         require(events["pad"]["time"] > events["bat"]["time"] + .002,
                 "ORDER", "Bat-first sequence contradicts the cited times")
+    if "pad" in events and flight:
+        require(abs(events["pad"]["time"]-flight["impact_time"]) < .004,
+                "ORDER", "Pad note contradicts the first interception")
     if "bat" in events and flight:
+        require(events["bat"]["time"] <= flight["impact_time"] + .004,
+                "ORDER", "Bat mark follows the interception")
         require(flight["contact"] != "no edge", "ORDER", "Bat assertion conflicts with separation")
     if "front-foot" in events:
         x, y, z = events["front-foot"]["xyz"]

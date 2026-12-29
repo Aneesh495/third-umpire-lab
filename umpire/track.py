@@ -13,6 +13,8 @@ def inspect_view(stream, frames):
     camera = calibrate(stream["calibration"])
     stamps = stream["stamps"]
     require(len(frames) == len(stamps) and 8 <= len(stamps) <= 240, "FRAMES", "Bad frame count")
+    require(all(len(s) == 2 and all(type(v) is int for v in s) and 0 <= s[1] < 10**15 for s in stamps),
+            "FRAMES", "Expected integer frame IDs and device ticks")
     ids, ticks = np.asarray(stamps).T
     require(0 <= ids[0] <= ids[-1] <= 10000 and np.all(np.diff(ids) > 0) and np.all(np.diff(ticks) > 0) and stream["impact"] in ids,
             "FRAMES", "Frame order or impact invalid")

@@ -60,7 +60,7 @@ def decide(case, flight, sound, events):
         foot = events.get("front-foot")
         return (foot or "review", "landing position", {})
     if case["no_ball"] or events.get("front-foot") == "no ball":
-        if kind != "runout":
+        if kind in ("lbw", "stumping", "catch"):
             return "not out", "no ball", {}
     if kind in ("runout", "stumping"):
         if kind == "stumping" and (case["attempt_run"] or not case["keeper"]):

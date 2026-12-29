@@ -21,6 +21,9 @@ def validate(case):
             all(type(case[k]) is bool for k in ("no_ball", "keeper", "attempt", "attempt_run")),
             "CASE", "Invalid rule state")
     require(len(case["observations"]) <= 7, "CASE", "Too many observations")
+    if case["origin"] == "practice":
+        require(bool(case.get("permission")) and bool(case.get("capture_date")),
+                "RIGHTS", "Provide the practice capture date and permission record")
     boundaries(case["profile"], case["wicket"])
 
 
@@ -49,6 +52,8 @@ def review(capture):
     flight = tracking["flight"]
     time = sum(v["impact"] for v in tracking["views"]) / 2
     sound = analyze(capture.microphones, capture.samples, time)
+    require(capture.thermal is None or case["origin"] == "practice",
+            "THERMAL", "Thermal measurements require a documented practice capture")
     thermal = inspect(capture.thermal, time)
     events = locate(capture, tracking)
     positions = adjudicate(case, events, flight)

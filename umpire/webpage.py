@@ -30,7 +30,8 @@ def payload(name, capture, result):
     for stream, samples in zip(capture.microphones, capture.samples):
         clock = align(stream["hz"], stream["pulses"])
         bins = np.array_split(samples, 600)
-        audio.append(dict(start=clock.time(stream["start"]) - stream["distance"] / 343,
+        audio.append(dict(pcm=base64.b64encode(samples.astype("<i2").tobytes()).decode(),
+                          hz=stream["hz"], start=clock.time(stream["start"]) - stream["distance"] / 343,
                           length=len(samples) * clock.rate, name=stream["id"],
                           peaks=[int(np.max(abs(chunk.astype(int)))) if len(chunk) else 0 for chunk in bins]))
     return dict(name=name, result=result, frames=frames, audio=audio, cameras=capture.cameras,

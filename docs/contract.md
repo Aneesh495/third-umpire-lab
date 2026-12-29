@@ -19,6 +19,11 @@ No extraction is needed for intake. Use UTF-8, finite numbers and unique keys.
 - **calibration** contains matching world and pixels arrays, a 3 by 3 intrinsic
   matrix and distortion [k1, k2, p1, p2, k3]. Use at least eight noncoplanar
   surveyed points. Pixels use top-left origin. Check withheld points separately.
+  Optional check_grid has independent world and pixels arrays. Optional
+  check_mark is a [tick, master second] pair outside the fitted pulses.
+  The importer rejects a grid point with over two pixels of residual or
+  a check mark with over one millisecond of error. Missing checks appear
+  as null in the case JSON.
 - **microphones** contains zero to two streams. Each has ID, hz, pulses, start
   tick, count and distance to the contact in metres. The mic0.pcm and mic1.pcm
   payloads are signed little-endian 16-bit mono. The arrival correction assumes

@@ -34,6 +34,13 @@ def align(hz, pulses):
     return Clock(float(rate), float(local - rate * ticks[0]), bound)
 
 
+def check_mark(clock, pulses, mark):
+    tick, seconds = mark
+    require(type(tick) is int and np.isfinite(seconds) and all(tick != p[0] for p in pulses),
+            "CLOCK", "Expected a separate clock check tick")
+    return abs(clock.time(tick)-seconds)
+
+
 def pair(left, right, tolerance=.004):
     """Monotone nearest-neighbour matching. Never recycle a dropped view."""
     cursor = 0

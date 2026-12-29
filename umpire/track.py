@@ -3,14 +3,18 @@
 import numpy as np
 
 from . import LabError, require
-from .clock import align, pair
-from .geometry import calibrate, intersect
+from .clock import align, check_mark, pair
+from .geometry import calibrate, check_grid, intersect
 from .scene import MARKER_HEIGHT, detect
 
 
 def inspect_view(stream, frames):
     clock = align(stream["hz"], stream["pulses"])
     camera = calibrate(stream["calibration"])
+    grid = check_grid(camera, stream["calibration"], stream["check_grid"]) if "check_grid" in stream else None
+    marker = check_mark(clock, stream["pulses"], stream["check_mark"]) if "check_mark" in stream else None
+    require(grid is None or grid["max_px"] <= 2, "GRID", "Withheld reprojection exceeds two pixels")
+    require(marker is None or marker <= .001, "CLOCK", "Withheld clock marker exceeds one millisecond")
     stamps = stream["stamps"]
     require(len(frames) == len(stamps) and 8 <= len(stamps) <= 240, "FRAMES", "Bad frame count")
     require(all(len(s) == 2 and all(type(v) is int for v in s) and 0 <= s[1] < 10**15 for s in stamps),
@@ -24,7 +28,7 @@ def inspect_view(stream, frames):
     impact = float(times[list(ids).index(stream["impact"])])
     return dict(id=stream["id"], frames=ids.tolist(), times=times.tolist(), hits=hits, impact=impact,
                 missing=[int(n) for n in sorted(set(range(ids[0], ids[-1] + 1)) - set(ids))],
-                rms=camera.rms, uncertainty=clock.bound), camera
+                grid=grid, marker_error_s=marker, rms=camera.rms, uncertainty=clock.bound), camera
 
 
 def triangulate(views, cameras):

@@ -54,6 +54,20 @@ def calibrate(data):
     return camera
 
 
+def check_grid(camera, calibration, grid):
+    """Report withheld ruler residuals without refitting on the check points."""
+    xyz = np.asarray(grid["world"], dtype=float)
+    uv = np.asarray(grid["pixels"], dtype=float)
+    require(4 <= len(xyz) <= 256 and xyz.shape == (len(xyz), 3) and uv.shape == (len(xyz), 2)
+            and np.isfinite(xyz).all() and np.isfinite(uv).all(), "GRID", "Invalid check grid")
+    survey = np.asarray(calibration["world"])
+    distance = np.linalg.norm(xyz[:, None, :] - survey[None, :, :], axis=2)
+    require(distance.min() > 1e-6, "GRID", "Check grid repeats a fitted survey point")
+    residual = np.linalg.norm(camera.project(xyz) - uv, axis=1)
+    return dict(count=len(xyz), residual_px=residual.tolist(),
+                rms_px=float(np.sqrt(np.mean(residual**2))), max_px=float(residual.max()))
+
+
 def intersect(a, b, first, second):
     origin_a, direction_a = a.ray(first)
     origin_b, direction_b = b.ray(second)

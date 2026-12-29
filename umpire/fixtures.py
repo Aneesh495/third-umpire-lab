@@ -162,6 +162,8 @@ def delivery(group, seed, demo=False):
         cameras.append(stream)
         frames.append(images)
         grid = [[x, y, z] for x in (-.4, .4) for y in (.6, 2.3, 5.1) for z in (.2, .8)]
+        stream["check_grid"] = dict(world=grid, pixels=camera.project(grid).tolist())
+        stream["check_mark"] = [round((-.134 - offset) / rate), -.134]
         truth.append(dict(times=times, positions=positions, grid=grid, pixels=camera.project(grid).tolist(),
                           check_tick=round((-.134 - offset) / rate), check_time=-.134))
     mics, samples, arrivals = audio(rng, sound, strike)

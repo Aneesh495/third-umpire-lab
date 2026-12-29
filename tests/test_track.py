@@ -1,5 +1,7 @@
 import numpy as np
+import pytest
 
+from umpire import LabError
 from umpire.fixtures import DEMOS, delivery
 from umpire.track import track
 
@@ -22,3 +24,18 @@ def test_bat_and_occlusion():
     flight = result["flight"]
     assert any(a < flight["impact_time"] < b for a, b in result["occlusion_intervals_s"])
     assert not flight["contact_supported"] and not flight["projectable"]
+
+
+def test_independent_grid_and_marker():
+    capture, _ = delivery(*DEMOS["borderline"], demo=True)
+    view = track(capture)["views"][0]
+    assert view["grid"]["count"] == 12 and view["grid"]["max_px"] < 1
+    assert view["marker_error_s"] < .001
+    camera = capture.cameras[0]
+    camera["check_mark"][1] += .003
+    with pytest.raises(LabError, match="Withheld"):
+        track(capture)
+    camera["check_mark"][1] -= .003
+    camera["check_grid"]["pixels"][0][0] += 3
+    with pytest.raises(LabError, match="Withheld"):
+        track(capture)

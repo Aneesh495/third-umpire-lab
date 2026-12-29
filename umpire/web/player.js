@@ -210,6 +210,8 @@ function describe() {
     "Thermal · Unavailable";
   result.tracking.views.forEach(v => {
     row("metrics",v.id,v.rms.toFixed(3)+" px RMS · "+ms(v.uncertainty)+" clock bound");
+    if (v.grid) row("metrics","Check grid",v.grid.rms_px.toFixed(3)+" px RMS · "+v.grid.count+" points");
+    if (v.marker_error_s!==null) row("metrics","Check pulse",(v.marker_error_s*1000).toFixed(3)+" ms");
     row("metrics","Dropped frames",v.missing.join(", ") || "None");
   });
   if (flight) row("metrics","Flight residual",mm(flight.model.rms));

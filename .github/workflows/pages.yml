@@ -29,8 +29,8 @@ jobs:
           .venv/bin/python -m research.controls .local/desk
           .venv/bin/python -m umpire.cli verify .local/desk
           mkdir _site
-          cp .local/desk/review.html _site/index.html
-          cp .local/desk/*.json .local/desk/*.tul _site/
+          cp -R .local/desk _site/desk
+          printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=desk/review.html"><title>Third Umpire Lab</title><a href="desk/review.html">Open synthetic review workstation</a></html>' > _site/index.html
           test -s _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:

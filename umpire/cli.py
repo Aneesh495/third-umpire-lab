@@ -47,7 +47,7 @@ def main():
         sub = commands.add_parser(command)
         sub.add_argument("directory", type=Path)
         if command == "ingest":
-            sub.add_argument("input", type=Path)
+            sub.add_argument("input", type=Path, help="Capture .tul or recording.json with local video and WAV files")
         if command == "verify":
             sub.add_argument("--receipt", type=Path)
         if command == "decide":

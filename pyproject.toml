@@ -9,6 +9,9 @@ description = "An independent cricket review workstation for calibrated, time-al
 requires-python = ">=3.13,<3.14"
 dependencies = ["numpy==2.2.6", "opencv-python-headless==4.12.0.88"]
 
+[project.optional-dependencies]
+video = ["av==16.1.0"]
+
 [project.scripts]
 umpire = "umpire.cli:main"
 

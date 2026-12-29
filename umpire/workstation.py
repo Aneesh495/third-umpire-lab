@@ -26,7 +26,13 @@ def build(destination, input_path=None):
     with stage(destination) as pending:
         for name, fixture in inputs:
             path = pending / (name + ".tul")
-            if input_path:
+            if input_path and input_path.suffix == ".json":
+                from .recording import load
+
+                capture = load(input_path)
+                pack(capture, path)
+                capture = unpack(path)
+            elif input_path:
                 require(input_path.stat().st_size <= LIMIT, "SIZE", "Capture too large")
                 path.write_bytes(input_path.read_bytes())
                 capture = unpack(path)

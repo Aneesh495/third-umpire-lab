@@ -24,6 +24,39 @@ distance to contact and actual PCM rate. A clap heard at different microphones
 requires a propagation correction. Preserve missing frame IDs and variable
 timing. Do not infer timing from nominal frame rate alone.
 
+## Import recordings
+
+Install the video extra with `python3.13 -m pip install 'third-umpire-lab[video]'`
+from the source directory. A local wheel can be installed by adding `[video]`
+to the wheel filename in the same command.
+
+Use a single-video-track file per view and a mono 16-bit PCM WAV per microphone.
+Keep the device frame log. Start with the capture.json read from a demo .tul
+for the schema. Replace the example site, geometry, clocks and annotations with
+the actual survey. Set the outer version to 1. Use practice provenance with
+a date and permissions reference. Place the files alongside recording.json.
+
+For each camera remove stamps and supply these fields.
+
+- file is the recording's filename, for example square.mkv.
+- first_tick is the device tick for the first presented frame.
+- frame_ids is the ordered list of device frame numbers for the decoded
+  frames. Keep gaps. Do not renumber after a drop.
+- impact is the device frame number at first interception.
+
+For each microphone replace count with file, for example mic-1.wav. Use the
+sample index of the first recording sample for start and the actual sample
+rate for hz. The importer takes audio from the WAV files only.
+
+Run `umpire ingest review recording.json`. The importer reads presentation
+timestamps, converts their difference from the first frame to device ticks
+and adds first_tick. It rejects missing timestamps, duplicate ticks, changes
+of resolution and mismatched counts. The new desk includes import.tul with
+lossless decoded frames, PCM and the hashes of the recording files. Verify
+against that normalized archive. Keep the originals for a separate source
+comparison. The decoder path was tested with generated variable-rate FFV1
+and mono WAV. Physical video and field microphones require separate validation.
+
 ## Inspect and export
 
 Use the example capture in the contract to prepare a new ZIP. Run

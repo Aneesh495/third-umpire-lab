@@ -22,6 +22,7 @@ from umpire.storage import digest, encode, read_json, source_hash
 
 from .audit import check
 from .campaign import distribution, research_hash
+from .thermal_plate import calibrate
 
 ROOT = Path(__file__).parent
 GRID_SHA = "49486f61fb25722cbcf586b7f4320921d46fb38e"
@@ -131,7 +132,7 @@ def measure(directory):
     return dict(version=1, source_sha256=source_hash(), research_sha256=research_hash(),
                 platform=platform.platform(), python=sys.version.split()[0], opencv=cv2.__version__,
                 numpy=np.__version__, av=av.__version__,
-                physical_grid=cameras, room_responses=dict(origin="measured impulse response",
+                thermal_plate=calibrate(directory), physical_grid=cameras, room_responses=dict(origin="measured impulse response",
                 zenodo=15053008, sha256=RIR_SHA, results=audio))
 
 
@@ -141,7 +142,7 @@ def verify(directory, path):
     saved = read_json(path.read_bytes())
     current = read_json(encode(measure(directory)))
     compare(current, saved)
-    print("Verified physical grid and room impulse evidence")
+    print("Verified physical grid, room impulses and reference plate")
 
 
 if __name__ == "__main__":
@@ -157,5 +158,6 @@ if __name__ == "__main__":
     with args.output.open("xb") as output:
         output.write(encode(result))
     print(result["physical_grid"]["right_error_px"], result["physical_grid"]["pitch_error_squares"])
+    print("Reference plate", result["thermal_plate"]["error_k"])
     for row in result["room_responses"]["results"]:
         print(row["source"], row["gain"], row["detected"], row["paired_error_ms"])

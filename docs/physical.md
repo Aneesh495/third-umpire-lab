@@ -57,10 +57,30 @@ counts share channels and are not independent observations. The nominal
 sample clock cannot test cross-device drift. Use the synchronized practice
 procedure to measure that.
 
+## Radiometric plate
+
+The [MLX90640 experiment](https://doi.org/10.5281/zenodo.19387597) by Orestis
+Kaparounakis and Phillip Stanley-Marbell is available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its four sensors
+each recorded five subpages at 21 FLUKE 4180 temperature settings between
+10 and 110°C. The [Melexis conversion library](https://github.com/melexis/mlx90640-library/tree/f6be7ca1d4a55146b705f3d347f84b773b29cc86)
+is Apache 2.0. We compile the pinned SDK in a temporary directory and use
+each record's EEPROM, ambient temperature as the reflected temperature and
+the reported 0.95 emissivity. The library receives no hardware commands.
+
+The reported value is the median of finite pixels in the active subpage.
+There were 316 subpages with 384 valid pixels and 104 with 383. The inactive
+pixels remain missing. Against the reference setting, absolute errors had
+a median of 1.864 K, a 95th percentile of 5.380 K and a maximum of 7.176 K
+on macOS. These errors are large enough to matter for small temperature
+differences. The experiment measures a uniform plate at steady state. The
+release still has no thermal bat footage, hit localization or measured
+moving-bat calibration. The thermal review channel stays unavailable.
+
 ## Replay
 
 Run from the tagged checkout with the development environment installed.
-Choose a fresh destination. The inputs total approximately 96 MB.
+Choose a fresh destination. The inputs total approximately 98 MB.
 
 ```sh
 .venv/bin/python -m research.fetch_physical .local/physical-inputs

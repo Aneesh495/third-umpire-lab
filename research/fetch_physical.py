@@ -7,6 +7,7 @@ import subprocess
 from umpire.storage import digest, read_json, stage
 from .audit import check
 from .physical import ROOT, GRID_SHA, RIR_SHA
+from .thermal_plate import PLATE_NAME, PLATE_SHA, SDK, SDK_FILES
 
 
 def get(path, url, sha, limit):
@@ -23,6 +24,11 @@ def fetch(dest):
             get(folder/name, url, sha, 800000)
         url = "https://zenodo.org/api/records/15053008/files/HOMULA-RIR.zip/content"
         get(folder/"HOMULA-updated.zip", url, RIR_SHA, 100000000)
+        url = f"https://zenodo.org/api/records/19387597/files/{PLATE_NAME}.zip/content"
+        get(folder/"thermal.zip", url, PLATE_SHA, 3000000)
+        for name, sha in SDK_FILES.items():
+            url = f"https://raw.githubusercontent.com/melexis/mlx90640-library/{SDK}/{name}"
+            get(folder/Path(name).name, url, sha, 200000)
 
 
 if __name__ == "__main__":

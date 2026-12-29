@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "third-umpire-lab"
+version = "0.1.0rc1"
+description = "An independent cricket review workstation for calibrated, time-aligned evidence"
+requires-python = ">=3.13,<3.14"
+dependencies = ["numpy==2.2.6", "opencv-python-headless==4.12.0.88"]
+
+[project.scripts]
+umpire = "umpire.cli:main"
+
+[tool.setuptools]
+packages = ["umpire"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+umpire = ["web/*", "media/*", "profiles.json", "model.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -7,9 +7,9 @@ import cv2
 import numpy as np
 
 from .clock import align
-from .points import track
 from .rules import PROFILES
 from .storage import digest, encode, read_json
+from . import require
 
 ROOT = Path(__file__).parent
 
@@ -38,20 +38,30 @@ def payload(name, capture, result):
                 hash=digest(encode(result)))
 
 
-def write_page(directory, entries):
+def reference_media():
     media = ROOT / "media"
     credits = read_json((media / "credits.json").read_bytes())
     model = read_json((ROOT/"point-model.json").read_bytes())
+    tracks = read_json((ROOT/"clip-tracks.json").read_bytes())
+    require(tracks["model"] == digest(encode(model)), "MEDIA", "Clip detector mismatch")
     for clip in credits["clips"]:
-        clip["points"] = track(clip["name"], model)
+        clip["points"] = tracks["tracks"][clip["name"]]
         data = (media / (clip["name"] + ".webm")).read_bytes()
         if digest(data) != clip["sha256"]:
             raise ValueError("Media hash mismatch")
         clip["video"] = base64.b64encode(data).decode()
-    data = dict(cases=[payload(*entry) for entry in entries], profiles=PROFILES, credits=credits)
+    return credits
+
+
+def template():
     web = ROOT / "web"
     html = (web / "index.html").read_text()
     for name in ("style.css", "rules.js", "player.js"):
         html = html.replace("@" + name, (web / name).read_text())
-    html = html.replace("@data", encode(data).decode().replace("<", "\\u003c"))
+    return html
+
+
+def write_page(directory, entries):
+    data = dict(cases=[payload(*entry) for entry in entries], profiles=PROFILES, credits=reference_media())
+    html = template().replace("@data", encode(data).decode().replace("<", "\\u003c"))
     (directory / "review.html").write_text(html)

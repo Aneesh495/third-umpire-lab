@@ -41,4 +41,4 @@ allowed decisions and evidence digest. [workstation.py](../umpire/workstation.py
 reopens the underlying capture and recomputes the case. To see why a new
 file hash is insufficient, run `.venv/bin/python -m research.controls .local/desk`.
 The controls modify copies of the evidence and recompute the ordinary hashes.
-All six must be rejected on replay.
+Six must fail on replay. A seventh alters the embedded browser decision and must fail the player check.

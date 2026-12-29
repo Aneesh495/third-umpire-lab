@@ -20,7 +20,7 @@ packages = ["umpire"]
 include-package-data = false
 
 [tool.setuptools.package-data]
-umpire = ["web/*", "media/*", "profiles.json", "model.json", "point-model.json"]
+umpire = ["web/*", "media/*", "profiles.json", "model.json", "point-model.json", "clip-tracks.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -33,7 +33,8 @@ def build(out, revision):
     check(metadata["campaign_source"] == research_hash(), "Wrong campaign source")
     check(metrics["cases"] == 360 and metrics["origin"] == "generated", "Incomplete study")
     controls = read_json((out/"controls.json").read_bytes())
-    check(len(controls) == 6 and set(controls.values()) == {"REPLAY"}, "Negative controls")
+    check(controls.get("player") == "PLAYER" and len(controls) == 7 and
+          all(v == "REPLAY" for k,v in controls.items() if k != "player"), "Negative controls")
     receipts = list((out/"browser").glob("*.receipt.json"))
     check(len(receipts) == 4, "Browser actions")
     for path in receipts:

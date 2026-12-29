@@ -40,7 +40,10 @@ The rights-cleared leave and pull are silent excerpts from the same match.
 A candidate detector uses connected red pixels, color differences, extent and
 compactness. A logistic fit on the leave uses seed 102 and 600 steps. The pull
 is evaluated on 15 manually marked visible frames within eight pixels.
-Unmarked frames have no verified negative label. This small experiment
+The viewer uses a fixed set of point predictions generated on macOS and
+bound to the trained model in clip-tracks.json. Decoding on Linux changes
+some pixels. The release regenerates the evaluation and checks the annotated
+centres against that fixed set. Unmarked frames have no verified negative label. This small experiment
 cannot estimate false positives across whole matches or acoustic accuracy.
 
 ## Verification

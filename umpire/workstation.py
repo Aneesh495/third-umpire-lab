@@ -72,12 +72,24 @@ def verify(directory, action=None):
     require(set(manifest["files"]) == expected, "MANIFEST", "Missing or unexpected files")
     for name, checksum in manifest["files"].items():
         require(digest((directory / name).read_bytes()) == checksum, "HASH", "Changed file " + name)
+    from .webpage import PROFILES, payload, reference_media, template
+
+    html = (directory/"review.html").read_text()
+    prefix, suffix = template().split("@data")
+    require(html.startswith(prefix) and html.endswith(suffix), "PLAYER", "Unexpected player code")
+    embedded = read_json(html[len(prefix):-len(suffix)])
+    require(embedded.keys() == {"cases", "profiles", "credits"} and embedded["profiles"] == PROFILES
+            and embedded["credits"] == reference_media() and len(embedded["cases"]) == len(cases),
+            "PLAYER", "Unexpected media, profiles or case count")
     actions = 0
-    for name in cases:
+    for index, name in enumerate(cases):
         path = directory / (name + ".tul")
         original = read_json((directory / (name + ".json")).read_bytes())
-        replay = record(unpack(path), path, source)
+        capture = unpack(path)
+        replay = record(capture, path, source)
         require(same_measurement(original, replay), "REPLAY", "Measurements or decision changed")
+        require(same_measurement(embedded["cases"][index], payload(name, capture, original)),
+                "PLAYER", "Browser evidence changed")
         if action and original["case"]["id"] == action["case"]:
             verify_action(original, action)
             actions += 1

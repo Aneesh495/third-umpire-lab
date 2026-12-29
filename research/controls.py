@@ -13,7 +13,7 @@ from umpire.workstation import verify
 def controls(directory):
     output = {}
     for name, case in (("order", "nick"), ("occlusion", "blocked"), ("no_ball", "borderline"),
-                       ("thermal", "nick"), ("wicket", "borderline"), ("audio", "nick")):
+                       ("thermal", "nick"), ("wicket", "borderline"), ("audio", "nick"), ("player", "borderline")):
         with tempfile.TemporaryDirectory() as folder:
             copy = Path(folder) / "desk"
             shutil.copytree(directory, copy)
@@ -37,7 +37,15 @@ def controls(directory):
                 record["decision"] = "out"
             elif name == "audio":
                 record["sound"]["events"][0]["time"] += .02
-            file.write_bytes(encode(record))
+            if name == "player":
+                file = copy / "review.html"
+                raw = file.read_bytes()
+                altered = raw.replace(b'"decision":"not out"', b'"decision":"out"', 1)
+                if raw == altered:
+                    raise ValueError("Missing player control")
+                file.write_bytes(altered)
+            else:
+                file.write_bytes(encode(record))
             index = copy / "manifest.json"
             manifest = read_json(index.read_bytes())
             manifest["files"][file.name] = digest(file.read_bytes())
@@ -45,7 +53,7 @@ def controls(directory):
             try:
                 verify(copy)
             except LabError as error:
-                if error.code != "REPLAY":
+                if error.code != ("PLAYER" if name == "player" else "REPLAY"):
                     raise
                 output[name] = error.code
             else:

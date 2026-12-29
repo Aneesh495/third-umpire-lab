@@ -59,6 +59,8 @@ on the leave and evaluates 15 marked points in the pull shot. It has no
 synchronized stereo or physical edge reference.
 
 - [Study design and limits](docs/study.md)
+- [Physical calibration results](docs/physical.md)
+- [Practice photographs and setup guide](docs/practice/README.md)
 - [Recording and recovery guide](docs/operator.md)
 - [Capture and receipt contract](docs/contract.md)
 - [Pinned playing conditions](docs/policy.md)

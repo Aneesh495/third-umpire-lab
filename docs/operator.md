@@ -2,6 +2,9 @@
 
 ## Set up
 
+Use the [photographic guide](practice/README.md) to inspect sight lines,
+equipment, and contact visibility before placing the rig.
+
 Get permission to capture and redistribute the training session. Log its
 date and scope. Keep identities and unpublished material out of the release.
 

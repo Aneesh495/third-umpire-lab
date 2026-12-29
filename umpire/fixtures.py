@@ -2,9 +2,10 @@
 
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
 
-from .scene import BAIL, HALF, RADIUS, TOP, background, render, rig
+from .scene import BAIL, CREASE, HALF, RADIUS, TOP, background, render, rig
 
 GROUPS = ("lbw", "edge", "no-edge", "near-line", "runout", "occluded",
           "catch", "stumping", "front-foot", "missing-mic", "high", "echo")
@@ -114,6 +115,19 @@ def delivery(group, seed, demo=False):
 
     impact = position(0)
     bat = np.array(impact) + [(.038 if edge else .082 if group == "echo" else .28), 0, 0]
+    marks = {}
+    if group in ("runout", "stumping"):
+        marks["break"] = (27, [0, 0, TOP + BAIL])
+        gap = .006 if seed % 5 == 0 else rng.choice([-.11, .09])
+        marks["ground"] = (27, [.3, CREASE + gap, 0])
+    if group == "front-foot":
+        gap = .005 if seed % 5 == 0 else rng.choice([-.09, .12])
+        marks["front-foot"] = (27, [-.35, CREASE + gap, 0])
+        case["no_ball"] = bool(gap > .015)
+    if group == "catch":
+        marks["control"] = (31, [.25, .85, .55])
+        marks["ground-touch"] = (32 if seed % 2 else 30, [.25, .85, .036])
+    case["observations"] = [dict(name=name, marks=[]) for name in marks]
     cameras, frames, truth = [], [], []
     for index in range(2):
         camera, calibration = rig(index, rng)
@@ -131,6 +145,13 @@ def delivery(group, seed, demo=False):
             point = position(t)
             visible = not (index == 1 and group == "occluded" and 19 <= frame <= 28)
             image = render(camera, base, point if visible else [3, 3, 4], bat)
+            for observation in case["observations"]:
+                number, xyz = marks[observation["name"]]
+                if frame == number:
+                    uv = camera.project([xyz])[0]
+                    cv2.drawMarker(image, tuple(uv.round().astype(int)), (40, 245, 255),
+                                   cv2.MARKER_CROSS, 13, 2)
+                    observation["marks"].append([frame, *uv.tolist()])
             stamps.append([frame, tick])
             images.append(image)
             times.append(t)
@@ -148,5 +169,5 @@ def delivery(group, seed, demo=False):
         samples.pop()
         arrivals.pop()
     truth = dict(group=group, cameras=truth, target=[target_x, 0, target_z], bounce=bounce,
-                 impact=impact, sound=sound, edge=edge, arrivals=arrivals, strike=strike)
+                 impact=impact, sound=sound, edge=edge, arrivals=arrivals, strike=strike, marks=marks)
     return Capture(case, cameras, frames, mics, samples), truth

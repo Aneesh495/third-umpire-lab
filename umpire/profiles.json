@@ -1,0 +1,18 @@
+{
+  "cup-2024": {
+    "name": "ICC Men’s T20 World Cup 2024",
+    "edition": "2024",
+    "appendix": "D",
+    "url": "https://images.icc-cricket.com/image/upload/prd/euhohq8vpgzi0urumg3y.pdf",
+    "sha256": "806c334ba6cd3947532d90c19f6e2ed48c0cfdb40583c98025e6552e8368c2df",
+    "top": "stumps"
+  },
+  "test-2026": {
+    "name": "ICC Men’s Test Match",
+    "edition": "October 2026",
+    "appendix": "D",
+    "url": "https://images.icc-cricket.com/image/upload/prd/a8114zro5tkioifz0jqg.pdf",
+    "sha256": "5a0af1cf472252a5bc63d2418e6af77babb88c57af70abfcba1703c9d9e20ead",
+    "top": "bails"
+  }
+}

@@ -23,6 +23,12 @@ from umpire.train import SPLITS
 from .audit import audit
 
 
+def research_hash():
+    root = Path(__file__).parent
+    files = [*root.glob("*.py"), *root.glob("*.cpp")]
+    return digest(encode({f.name: digest(f.read_bytes()) for f in files}))
+
+
 def fingerprint(capture):
     sha = hashlib.sha256(encode([capture.case, capture.cameras, capture.microphones]))
     for image in (im for view in capture.frames for im in view):
@@ -34,7 +40,7 @@ def fingerprint(capture):
 
 def measure(capture, truth, record):
     views = record["tracking"]["views"]
-    errors = dict(grid_px=[], clock_ms=[], frame_ms=[], fit_mm=[], crossing_mm=[],
+    errors = dict(grid_px=[], clock_ms=[], frame_ms=[], pair_ms=[], fit_mm=[], crossing_mm=[],
                   impact_mm=[], bounce_ms=[], acoustic_ms=[], marks_mm=[])
     for stream, view, reference in zip(capture.cameras, views, truth["cameras"]):
         camera = calibrate(stream["calibration"])
@@ -44,6 +50,9 @@ def measure(capture, truth, record):
         errors["clock_ms"].append(1000*abs(clock.time(reference["check_tick"])-reference["check_time"]))
         errors["frame_ms"].extend(1000*abs(t-s) for t, s in zip(view["times"], reference["times"]))
     for row in record["tracking"]["rows"]:
+        a, b = row["indices"]
+        left, right = truth["cameras"]
+        errors["pair_ms"].append(1000*abs(left["times"][a]-right["times"][b]))
         if row["ball"] is not None and row["t"] <= .001:
             p = np.mean([v["positions"][i] for v, i in zip(truth["cameras"], row["indices"])], axis=0)
             errors["fit_mm"].append(1000*np.linalg.norm(p-row["ball"]))
@@ -107,6 +116,9 @@ def summary(rows):
         raise ValueError("Missing non-bat confounder")
     if set(r["truth"]["marks"]["ground-touch"][0] for r in by_group["catch"]) != {30, 32}:
         raise ValueError("Missing catch order")
+    if not all(r["record"]["decision"] == "review" for g in ("occluded", "missing-mic")
+               for r in by_group[g]):
+        raise ValueError("Missing-channel review escaped deferral")
     return dict(version=1, origin="generated", split=SPLITS["held_out"], cases=len(rows),
                 groups={g: dict(Counter(r["record"]["decision"] for r in group)) for g, group in by_group.items()},
                 abstentions=sum(r["record"]["decision"] == "review" for r in rows),
@@ -130,7 +142,7 @@ def campaign(destination, revision):
                 rows.append(row)
         metrics = summary(rows)
         (path / "summary.json").write_bytes(encode(metrics))
-        provenance = dict(source=source_hash(), revision=revision, platform=platform.platform(),
+        provenance = dict(source=source_hash(), campaign_source=research_hash(), revision=revision, platform=platform.platform(),
                           python=sys.version, numpy=np.__version__, opencv=cv2.__version__,
                           wall_s=time.monotonic()-start, peak_rss=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                           rss_unit="bytes" if sys.platform=="darwin" else "KiB",

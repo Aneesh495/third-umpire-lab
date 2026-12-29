@@ -8,7 +8,7 @@ from umpire.storage import digest, encode, read_json, source_hash
 from umpire.train import SPLITS
 
 from .audit import check, independent_rule
-from .campaign import run_case, summary
+from .campaign import research_hash, run_case, summary
 
 
 def compare(expected, actual, field="root"):
@@ -30,6 +30,7 @@ def compare(expected, actual, field="root"):
 def verify(directory, revision):
     metadata = read_json((directory / "run.json").read_bytes())
     check(metadata["revision"] == revision and metadata["source"] == source_hash(), "source mismatch")
+    check(metadata["campaign_source"] == research_hash(), "campaign code mismatch")
     raw = (directory / "cases.jsonl").read_bytes()
     check(digest(raw) == metadata["inputs"], "case hash")
     rows = [read_json(line) for line in raw.splitlines()]

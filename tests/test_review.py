@@ -26,6 +26,23 @@ def test_annotated_events(group):
         review(capture)
 
 
+def test_bad_contact_order_and_thermal_origin():
+    capture, _ = delivery(*DEMOS["nick"], demo=True)
+    observations = []
+    for name, frame in [("pad", 27), ("bat", 28)]:
+        marks = []
+        for camera in capture.cameras:
+            marks.append([frame, *camera["calibration"]["pixels"][0]])
+        observations.append(dict(name=name, marks=marks))
+    capture.case["observations"] = observations
+    with pytest.raises(LabError, match="sequence"):
+        review(capture)
+    capture.case["observations"] = []
+    capture.thermal = {"sensor": "radiometric"}
+    with pytest.raises(LabError, match="practice"):
+        review(capture)
+
+
 def test_no_ball():
     capture, _ = delivery("lbw", 111)
     capture.case["no_ball"] = True

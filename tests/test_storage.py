@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 import zipfile
 
 import pytest
@@ -58,6 +56,8 @@ def test_replay_and_review(tmp_path):
         verify_action(record, dict(action, choice="out"))
     with pytest.raises(LabError, match="frame"):
         verify_action(record, dict(action, citations=[dict(id="square", frame=99), citations[1]]))
+    with pytest.raises(LabError, match="pairing"):
+        verify_action(record, dict(action, citations=[dict(id="square", frame=26), citations[1]]))
     with pytest.raises(LabError, match="disagrees"):
         verify_action(record, dict(action, evidence_sha256="0"*64))
     record["decision"] = "out"

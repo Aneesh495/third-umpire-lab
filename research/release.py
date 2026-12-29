@@ -13,6 +13,7 @@ from umpire.storage import digest, read_json, source_hash, stage
 from umpire.workstation import verify
 
 from .audit import check
+from .campaign import research_hash
 
 
 def archive(path, roots):
@@ -29,6 +30,7 @@ def build(out, revision):
     metadata = read_json((out/"study/run.json").read_bytes())
     metrics = read_json((out/"study/summary.json").read_bytes())
     check(metadata["revision"] == revision and metadata["source"] == source_hash(), "Wrong revision")
+    check(metadata["campaign_source"] == research_hash(), "Wrong campaign source")
     check(metrics["cases"] == 360 and metrics["origin"] == "generated", "Incomplete study")
     controls = read_json((out/"controls.json").read_bytes())
     check(len(controls) == 6 and set(controls.values()) == {"REPLAY"}, "Negative controls")

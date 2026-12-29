@@ -6,7 +6,7 @@ from . import require
 from .fixtures import DEMOS, delivery
 from .receipt import verify_action
 from .review import review
-from .storage import digest, encode, pack, read_json, source_hash, stage, unpack
+from .storage import LIMIT, digest, encode, pack, read_json, source_hash, stage, unpack
 
 
 def record(capture, path, source):
@@ -26,8 +26,9 @@ def build(destination, input_path=None):
         for name, fixture in inputs:
             path = pending / (name + ".tul")
             if input_path:
-                capture = unpack(input_path)
+                require(input_path.stat().st_size <= LIMIT, "SIZE", "Capture too large")
                 path.write_bytes(input_path.read_bytes())
+                capture = unpack(path)
             else:
                 capture, _ = delivery(*fixture, demo=True)
                 pack(capture, path)

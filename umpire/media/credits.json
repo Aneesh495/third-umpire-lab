@@ -1,0 +1,75 @@
+{
+  "author": "Acabashi",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "location": "Hatfield Heath, Essex, 1 August 2020",
+  "changes": "Four-second silent excerpts scaled to 960 × 540 and re-encoded at 25 fps. Frame notes and approximate ball centers added separately.",
+  "clips": [
+    {
+      "name": "leave",
+      "title": "Batting leave",
+      "url": "https://commons.wikimedia.org/wiki/File:Hatfield_Heath_CC_v_Potter_Street_%26_Church_Langley_CC_Video_1_batting_leave.webm",
+      "original_sha256": "7f4e71ca34f340f1bc52ccf55bdda22dc71c8393adfe39c85d6ee59d5a2d135c",
+      "sha256": "4af74cf8a42e79f210201a6bb47ed069bec80550445175efc6a9176cde0e7aea",
+      "start_s": 3,
+      "notes": [
+        [
+          23,
+          "Ball above the bowler after release",
+          402,
+          15
+        ],
+        [
+          33,
+          "Ball in front of the pad",
+          299,
+          223
+        ],
+        [
+          35,
+          "Ball near the surface",
+          256,
+          283
+        ],
+        [
+          42,
+          "Ball near the keeper's gloves",
+          164,
+          183
+        ]
+      ]
+    },
+    {
+      "name": "pull",
+      "title": "Pull shot",
+      "url": "https://commons.wikimedia.org/wiki/File:Hatfield_Heath_CC_v_Potter_Street_%26_Church_Langley_CC_Video_2_pull_shot_four_runs.webm",
+      "original_sha256": "bd6eb9081ad919b4d43266b744bd24198a13efd79177008a8903ab8c02fa18a1",
+      "sha256": "70863e71ca0098631362c71e0d6ebb2fb42b98e2324c4162eeded0f9944c0987",
+      "start_s": 2,
+      "notes": [
+        [
+          31,
+          "Ball above the bowler after release",
+          465,
+          61
+        ],
+        [
+          40,
+          "Ball descending toward the pitch",
+          326,
+          254
+        ],
+        [
+          46,
+          "Ball rising in front of the striker",
+          263,
+          217
+        ],
+        [
+          49,
+          "Bat and ball overlap in this view"
+        ]
+      ]
+    }
+  ]
+}

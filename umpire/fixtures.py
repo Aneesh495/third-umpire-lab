@@ -63,8 +63,9 @@ def delivery(group, seed, demo=False):
     kind = group if group in ("lbw", "runout", "catch", "stumping", "front-foot") else "edge"
     if group in ("near-line", "high", "occluded"):
         kind = "lbw"
-    profile = "cup-2024" if seed % 2 else "test-2026"
-    original = "not out" if seed % 3 else "out"
+    block = seed if demo else seed // len(GROUPS)
+    profile = "cup-2024" if block % 2 else "test-2026"
+    original = "not out" if block % 3 else "out"
     if demo:
         original = "not out"
     case = dict(version=1, id=f"{group}-{seed}", origin="generated", kind=kind, profile=profile,
@@ -92,14 +93,14 @@ def delivery(group, seed, demo=False):
     incoming = rise / .73
     sound = "bat" if group in ("edge", "catch") else "pad"
     if group == "no-edge":
-        sound = ["foot", "pad", "quiet"][seed % 3]
+        sound = ["foot", "pad", "quiet"][(seed // len(GROUPS)) % 3]
     if group == "echo":
         sound = "echo"
     strike = rng.uniform(-.0015, .0015) if sound != "foot" else .012
     if group == "echo":
         strike = .004
     if group == "missing-mic":
-        sound = "bat" if seed % 2 else "pad"
+        sound = "bat" if block % 2 else "pad"
     edge = sound == "bat"
 
     def position(time):
@@ -118,15 +119,15 @@ def delivery(group, seed, demo=False):
     marks = {}
     if group in ("runout", "stumping"):
         marks["break"] = (27, [0, 0, TOP + BAIL])
-        gap = .006 if seed % 5 == 0 else rng.choice([-.11, .09])
+        gap = .006 if block % 5 == 0 else rng.choice([-.11, .09])
         marks["ground"] = (27, [.3, CREASE + gap, 0])
     if group == "front-foot":
-        gap = .005 if seed % 5 == 0 else rng.choice([-.09, .12])
+        gap = .005 if block % 5 == 0 else rng.choice([-.09, .12])
         marks["front-foot"] = (27, [-.35, CREASE + gap, 0])
         case["no_ball"] = bool(gap > .015)
     if group == "catch":
         marks["control"] = (31, [.25, .85, .55])
-        marks["ground-touch"] = (32 if seed % 2 else 30, [.25, .85, .036])
+        marks["ground-touch"] = (32 if (seed // len(GROUPS)) % 2 else 30, [.25, .85, .036])
     case["observations"] = [dict(name=name, marks=[]) for name in marks]
     cameras, frames, truth = [], [], []
     for index in range(2):

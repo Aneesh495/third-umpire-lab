@@ -18,7 +18,7 @@ def test_demo(name, decision):
 
 @pytest.mark.parametrize("group", ["runout", "stumping", "front-foot", "catch"])
 def test_annotated_events(group):
-    capture, _ = delivery(group, 3011)
+    capture, _ = delivery(group, 3021)
     result = review(capture)
     assert result["positions"] and result["decision"] != "review"
     capture.case["observations"][0]["marks"][1][0] = 19

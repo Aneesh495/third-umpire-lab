@@ -8,7 +8,7 @@ import numpy as np
 from .fixtures import audio
 from .sound import FEATURES, features, predict
 
-SPLITS = {"fit": [1000, 1240], "check": [2000, 2060], "held_out": [3000, 3360],
+SPLITS = {"fit": [1000, 1240], "check": [2000, 2060], "pilot": [3000, 3360], "held_out": [4000, 4360],
           "demos": [9101, 9107]}
 
 

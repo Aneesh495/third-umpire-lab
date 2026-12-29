@@ -100,6 +100,13 @@ def summary(rows):
     error = {k: distribution([v for r in rows for v in r["errors"][k]]) for k in rows[0]["errors"]}
     matched = [r for r in rows if r["record"]["sound"]["label"] != "uncertain"]
     marginal = [r for r in rows if r["record"]["rules"].get("wicket") == "umpire's call"]
+    for group in by_group.values():
+        if len(group) != 30 or set(r["record"]["case"]["profile"] for r in group) != {"cup-2024", "test-2026"}:
+            raise ValueError("Unbalanced profile coverage")
+    if set(r["truth"]["sound"] for r in by_group["no-edge"]) != {"foot", "pad", "quiet"}:
+        raise ValueError("Missing non-bat confounder")
+    if set(r["truth"]["marks"]["ground-touch"][0] for r in by_group["catch"]) != {30, 32}:
+        raise ValueError("Missing catch order")
     return dict(version=1, origin="generated", split=SPLITS["held_out"], cases=len(rows),
                 groups={g: dict(Counter(r["record"]["decision"] for r in group)) for g, group in by_group.items()},
                 abstentions=sum(r["record"]["decision"] == "review" for r in rows),

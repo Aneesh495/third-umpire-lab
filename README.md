@@ -45,9 +45,10 @@ for the two browser checks.
 .venv/bin/umpire verify .local/one --receipt .local/edge.json
 ```
 
-For a wheel install, use `python3.13 -m pip install third_umpire_lab-0.1.0rc2-py3-none-any.whl`.
+For a wheel install, use `python3.13 -m pip install third_umpire_lab-0.1.0rc3-py3-none-any.whl`.
 The entry point is `umpire`. The embedded workstation is generated locally by
-`umpire demo desk`.
+`umpire demo desk`. The [recording guide](docs/operator.md) covers direct
+video and WAV import with the optional video dependency.
 
 ## Evidence
 

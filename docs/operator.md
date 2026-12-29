@@ -26,7 +26,7 @@ timing. Do not infer timing from nominal frame rate alone.
 
 ## Import recordings
 
-Install the video extra with `python3.13 -m pip install 'third-umpire-lab[video]'`
+Install the video extra with `python3.13 -m pip install '.[video]'`
 from the source directory. A local wheel can be installed by adding `[video]`
 to the wheel filename in the same command.
 

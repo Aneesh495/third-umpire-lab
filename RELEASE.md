@@ -1,4 +1,4 @@
-# Third Umpire Lab 0.1.0rc2
+# Third Umpire Lab 0.1.0rc3
 
 Research preview from SOURCE_REVISION.
 
@@ -12,9 +12,11 @@ native and browser comparisons, screenshots and four exported decisions. The
 separate points and controls files record the real clip evaluation and seven
 rehashed evidence mutations. SHA256SUMS covers the release payloads.
 
-The preview fixes a cross-platform replay discrepancy observed before
-publication. File hashes, schema, decisions and citations are exact.
-The numeric tolerance applies only to floating-point measurements.
+This preview adds direct video and WAV import, withheld ruler and clock checks,
+uncertainty at the impact line and a verified reviewer override. Install the
+wheel with the video extra to use recording.json. The importer preserves
+presentation timestamps and frame ID gaps. See docs/operator.md for the format.
+The verifier also checks the browser's embedded evidence against the capture.
 
 The generated campaign contains 360 deliveries. Its geometry and acoustic rates
 apply to the miniature rig. The two annotated single-camera match excerpts are

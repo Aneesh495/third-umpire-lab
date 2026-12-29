@@ -40,7 +40,10 @@ def projection(case, flight):
     zs = z + sigma * grid[None, :]
     hit = np.maximum(abs(xs) - half, 0)**2 + np.maximum(-zs, np.maximum(zs - top, 0))**2 <= radius**2
     probability = float(weights @ hit @ weights / weights.sum()**2)
+    impact_samples = flight["impact"][0] + flight["impact_sigma_m"] * grid
+    impact_probability = float(weights @ (abs(impact_samples) <= half) / weights.sum())
     return dict(target=flight["target"], sigma_m=sigma, hit_probability=probability,
+                impact_in_line_probability=impact_probability,
                 method="independent Gaussian axes, truncated at 3 sigma",
                 zone=zone(x, z, half, top, radius), half_width_m=half, top_m=top, radius_m=radius)
 
@@ -61,6 +64,10 @@ def review(capture):
     forecast = projection(case, flight)
     if case["kind"] == "lbw" and rules and .1 < forecast["hit_probability"] < .9:
         decision, reason = "review", "projection crosses the hit boundary"
+    if rules and decision != "review" and .1 < forecast["impact_in_line_probability"] < .9:
+        impact = flight["impact"][0]
+        if case["attempt"] or impact < 0:
+            decision, reason = "review", "uncertainty at the impact line"
     return dict(case=case, tracking=tracking, sound=sound, thermal=thermal, events=events,
                 positions=positions, forecast=forecast, decision=decision, reason=reason,
                 rules=rules, choices=choices(case, decision, reason), state="pending")

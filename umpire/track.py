@@ -116,10 +116,16 @@ def fly(rows, views, radius):
             contact = "edge"
         if clearance > radius + .09:
             contact = "no edge"
-    supported = abs(nearest["t"] - impact_time) <= .004 and clock_bound < .002
+    cited = [v["times"].index(v["impact"]) for v in views]
+    supported = nearest["indices"] == cited and abs(nearest["t"] - impact_time) <= .004 and clock_bound < .002
+    if not supported:
+        contact, clearance = "uncertain", None
     projectable = (supported and 0 < arrival - impact_time < .4 and pitch[1] > impact[1] > 0
                    and target[2] >= 0 and uncertainty < .035)
+    # Project the local timing term along lateral velocity for the impact line.
+    lateral = model["rms"] + .009 * max(v["rms"] for v in views) + abs(model["velocity"][0]) * clock_bound
     return dict(model=model, impact_time=impact_time, arrival=arrival, pitch=pitch, impact=impact,
+                impact_sigma_m=lateral,
                 target=target, uncertainty=uncertainty, contact=contact, clearance=clearance,
                 contact_supported=supported, projectable=projectable, clock_bound=clock_bound)
 
@@ -128,5 +134,17 @@ def track(capture):
     require(len(capture.cameras) == len(capture.frames) == 2, "VIEWS", "Two views required")
     views, cameras = zip(*(inspect_view(*v) for v in zip(capture.cameras, capture.frames)))
     rows, gaps = triangulate(views, cameras)
-    return dict(views=list(views), rows=rows, ray_gaps=gaps,
+    visible = {r["indices"][0] for r in rows if r["ball"] is not None}
+    intervals = []
+    start = None
+    for index in range(len(views[0]["times"])):
+        if index not in visible:
+            if start is None:
+                start = index
+        elif start is not None:
+            intervals.append([views[0]["times"][start], views[0]["times"][index-1]])
+            start = None
+    if start is not None:
+        intervals.append([views[0]["times"][start], views[0]["times"][-1]])
+    return dict(views=list(views), rows=rows, ray_gaps=gaps, occlusion_intervals_s=intervals,
                 flight=fly(rows, views, capture.case["wicket"][3]))

@@ -43,6 +43,19 @@ def test_bad_contact_order_and_thermal_origin():
         review(capture)
 
 
+def test_contact_order_at_interception():
+    capture, _ = delivery(*DEMOS["nick"], demo=True)
+    marks = []
+    for name, frame in [("bat", 27), ("pad", 28)]:
+        pixels = [[frame, *stream["calibration"]["pixels"][0]] for stream in capture.cameras]
+        marks.append(dict(name=name, marks=pixels))
+    capture.case["observations"] = marks
+    assert review(capture)["decision"] == "edge"
+    capture.case["observations"] = [dict(name="pad", marks=marks[0]["marks"])]
+    with pytest.raises(LabError, match="Pad-first"):
+        review(capture)
+
+
 def test_no_ball():
     capture, _ = delivery("lbw", 111)
     capture.case["no_ball"] = True

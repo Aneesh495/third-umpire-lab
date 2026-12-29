@@ -213,7 +213,12 @@ function describe() {
     row("metrics","Dropped frames",v.missing.join(", ") || "None");
   });
   if (flight) row("metrics","Flight residual",mm(flight.model.rms));
-  if (flight && flight.projectable) row("metrics","Model uncertainty",mm(flight.uncertainty));
+  if (flight && flight.projectable) {
+    row("metrics","Model uncertainty",mm(flight.uncertainty));
+    row("metrics","Impact in line",(result.forecast.impact_in_line_probability*100).toFixed(1)+"%");
+  }
+  for (const [a,b] of result.tracking.occlusion_intervals_s)
+    row("metrics","Stereo gap",ms(a-impactTime())+" to "+ms(b-impactTime()));
   if (result.sound.features) row("metrics","Delay mismatch",result.sound.features[4].toFixed(3)+" ms");
   for (const [label,e] of Object.entries(result.events)) row("metrics",label,e.xyz.map(mm).join(" / "));
   if (result.rules.wicket) {

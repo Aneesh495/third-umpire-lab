@@ -18,5 +18,7 @@ def test_bat_and_occlusion():
     nick, _ = delivery(*DEMOS["nick"], demo=True)
     assert track(nick)["flight"]["contact"] == "edge"
     blocked, _ = delivery(*DEMOS["blocked"], demo=True)
-    flight = track(blocked)["flight"]
+    result = track(blocked)
+    flight = result["flight"]
+    assert any(a < flight["impact_time"] < b for a, b in result["occlusion_intervals_s"])
     assert not flight["contact_supported"] and not flight["projectable"]

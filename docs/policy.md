@@ -23,7 +23,10 @@ umpire reports no genuine attempt. Misses reverse an out decision. Marginal
 overlap at the wicket preserves the original. The distance restrictions at
 3 m and above 2.5 m with less than 0.4 m from bounce to impact apply to the
 supported in-line not-out branch. The model defers if the crossing estimate
-straddles the hit/miss boundary with substantial mass on both sides.
+straddles the hit/miss boundary with substantial mass on both sides. A similar
+check at the impact line carries the timing term along the lateral velocity
+and defers if the line matters to the ruling and the estimated in-line mass
+is between 10 and 90 percent.
 
 The reviewer can defer. A proposed change from not out to out can also be
 declined with a recorded explanation. A marginal call cannot be flipped by

@@ -241,7 +241,7 @@ function select(item) {
   entry = item;
   result = entry.result;
   frozen = selected.get(entry.hash);
-  Array.from($("cases").children).forEach((node,i)=>node.setAttribute("aria-pressed",data.cases[i]===item));
+  Array.from($("cases").children).forEach((node,i)=>node.setAttribute("aria-pressed",data.cases[i].hash===item.hash));
   $("scrub").max = result.tracking.views[0].times.length-1;
   $("bounce").disabled = !result.tracking.flight;
   $("verdict").replaceChildren(...result.choices.map(v=>new Option(v,v)));
@@ -331,7 +331,7 @@ function seek(index) {
 }
 function footage(clip) {
   currentClip = clip;
-  $("clip").src="data:video/webm;base64,"+clip.video;
+  $("clip").src=clip.video ? "data:video/webm;base64,"+clip.video : clip.media_url;
   $("notes").replaceChildren();
   for (const other of data.credits.clips) $("notes").append(button(other.title,()=>footage(other)));
   for (const [n,note] of clip.notes) $("notes").append(button(n+" · "+note,()=>seek(n)));
@@ -362,5 +362,39 @@ $("footage").onclick=()=>{
   $("lab").setAttribute("aria-pressed","false");$("footage").setAttribute("aria-pressed","true");
   footage(data.credits.clips[0]);
 };
-for (const item of data.cases) $("cases").append(button(names[item.name],()=>select(item)));
-select(data.cases[0]);
+// The offline export retains immediate, self-contained payloads. The public
+// Pages build supplies a manifest and independent relative case resources.
+const cachedCases = new Map();
+let requested = 0;
+async function choose(item) {
+  const generation = ++requested;
+  stop();
+  const layout = $("desk").querySelector(".layout");
+  const ready = item.result ? item : cachedCases.get(item.hash);
+  if (ready) {
+    select(ready);
+    $("case-load").textContent = "Ready · "+names[item.name];
+    layout.inert = false;
+    return;
+  }
+  layout.inert = true;
+  $("case-load").textContent = "Loading · "+names[item.name];
+  try {
+    const response = await fetch(item.href,{credentials:"omit"});
+    if (!response.ok) throw Error("Case unavailable");
+    const loaded = await response.json();
+    if (loaded.hash!==item.hash || loaded.name!==item.name || !loaded.result)
+      throw Error("Case receipt mismatch");
+    cachedCases.set(item.hash,loaded);
+    if (generation!==requested) return;
+    select(loaded);
+    $("case-load").textContent = "Ready · "+names[item.name];
+    layout.inert = false;
+  } catch (_) {
+    if (generation!==requested) return;
+    $("case-load").textContent = "Could not load "+names[item.name]+". Select it again to retry.";
+    layout.inert = !entry;
+  }
+}
+for (const item of data.cases) $("cases").append(button(names[item.name],()=>void choose(item)));
+void choose(data.cases[0]);

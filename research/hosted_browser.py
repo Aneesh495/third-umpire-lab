@@ -51,6 +51,47 @@ def exercise(directory, old_html):
                     page.get_by_role("button", name="Borderline LBW", exact=True).click()
                     page.get_by_text("Ready · Borderline LBW", exact=True).wait_for()
                     assert requests.count("/payloads/case-0.json") == 1
+
+                    # Hold an earlier response while selecting a newer already
+                    # verified case. Release it last, both as success and failure.
+                    case_names = {"borderline": "Borderline LBW", "nick": "Bat edge",
+                                  "doubt": "Doubtful transient", "crease": "Run out",
+                                  "blocked": "Occlusion", "high": "Bail height"}
+                    for index, success in ((2, True), (3, False)):
+                        item = manifest["cases"][index]
+                        stale_name = case_names[item["name"]]
+                        held = []
+                        pattern = "**/" + item["href"]
+                        page.route(pattern, lambda route: held.append(route))
+                        with page.expect_request(lambda req: req.url.endswith(item["href"])):
+                            page.get_by_role("button", name=stale_name, exact=True).click()
+                        page.get_by_text("Loading · " + stale_name, exact=True).wait_for()
+                        assert len(held) == 1
+                        newer = page.get_by_role("button", name="Bat edge", exact=True)
+                        newer.click()
+                        page.get_by_text("Ready · Bat edge", exact=True).wait_for()
+                        expected = page.locator("#verdict option").all_text_contents()
+                        expected_summary = page.locator("#summary").inner_text()
+                        if success:
+                            with page.expect_response(lambda res: res.url.endswith(item["href"])):
+                                held[0].fulfill(status=200, content_type="application/json",
+                                                body=(directory / item["href"]).read_text())
+                            page.wait_for_function(
+                                "href => performance.getEntriesByType('resource').some(e => e.name.endsWith(href) && e.responseEnd > 0)",
+                                arg=item["href"])
+                        else:
+                            with page.expect_event("requestfailed", predicate=lambda req: req.url.endswith(item["href"])):
+                                held[0].abort()
+                        # Network completion is followed by DOM rendering; two
+                        # animation frames let the app's settled promise run.
+                        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                        assert newer.get_attribute("aria-pressed") == "true"
+                        assert page.get_by_role("button", name=stale_name, exact=True).get_attribute("aria-pressed") == "false"
+                        assert page.locator("#case-load").inner_text() == "Ready · Bat edge"
+                        assert page.locator("#verdict option").all_text_contents() == expected
+                        assert page.locator("#summary").inner_text() == expected_summary
+                        assert not page.locator("#desk .layout").evaluate("el => el.inert")
+                        page.unroute(pattern)
                     assert not any(".webm" in p for p in requests)
                     assert page.evaluate("document.documentElement.scrollWidth") <= viewport["width"]
                     assert not errors, errors
@@ -60,7 +101,7 @@ def exercise(directory, old_html):
     finally:
         server.shutdown()
         server.server_close()
-    print("Public initial HTML reduced by more than 75%; selected synthetic resources only; retry, cache, desktop and mobile passed.")
+    print("Public initial HTML reduced by more than 75%; selected synthetic resources only; retry, cache, stale success/failure, desktop and mobile passed.")
 
 
 if __name__ == "__main__":
